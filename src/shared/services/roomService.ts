@@ -264,6 +264,39 @@ async function readCompleteRoom(roomCode: RoomCode): Promise<GameRoom | null> {
   return parseRoom(code, value);
 }
 
+async function readSpyfallRoomForPlayer(
+  roomCode: RoomCode,
+  playerId: PlayerId,
+): Promise<SpyfallRoom | null> {
+  const code = normalizeAndValidateRoomCode(roomCode);
+  const [gameType, hostUid, createdAt, players, state, ownPrivate, spyGuess] = await Promise.all([
+    get(ref(firebaseDatabase, roomPath(code, 'gameType'))),
+    get(ref(firebaseDatabase, roomPath(code, 'hostUid'))),
+    get(ref(firebaseDatabase, roomPath(code, 'createdAt'))),
+    get(ref(firebaseDatabase, roomPath(code, 'players'))),
+    get(ref(firebaseDatabase, roomPath(code, 'state'))),
+    get(ref(firebaseDatabase, roomPath(code, `private/${playerId}`))),
+    get(ref(firebaseDatabase, roomPath(code, 'spyGuess'))),
+  ]);
+  if (!hostUid.exists()) return null;
+  const candidate: Record<string, unknown> = {
+    gameType: gameType.val(), hostUid: hostUid.val(), createdAt: createdAt.val(),
+    players: players.val(), state: state.val(), spyGuess: spyGuess.val(),
+    private: isRecord(ownPrivate.val()) ? { [playerId]: ownPrivate.val() } : {},
+  };
+  if (hostUid.val() === playerId) {
+    const [hostSecret, spyVotes] = await Promise.all([
+      get(ref(firebaseDatabase, roomPath(code, 'hostSecret'))),
+      get(ref(firebaseDatabase, roomPath(code, 'spyVotes'))),
+    ]);
+    candidate.hostSecret = hostSecret.val();
+    candidate.spyVotes = spyVotes.val();
+  }
+  const room = parseRoom(code, candidate);
+  if (room.gameType !== 'spyfall') throw new Error(`Room ${code} is not a Spyfall room`);
+  return room;
+}
+
 async function readInsiderRoomForPlayer(
   roomCode: RoomCode,
   playerId: PlayerId,
@@ -350,6 +383,7 @@ async function readRoomForPlayer(roomCode: RoomCode, playerId: PlayerId): Promis
   if (!gameTypeSnapshot.exists()) {
     return null;
   }
+  if (gameTypeSnapshot.val() === 'spyfall') return readSpyfallRoomForPlayer(code, playerId);
   if (gameTypeSnapshot.val() === 'insider') return readInsiderRoomForPlayer(code, playerId);
   if (gameTypeSnapshot.val() === 'werewolf') return readWerewolfRoomForPlayer(code, playerId);
   return readCompleteRoom(code);
@@ -1391,6 +1425,63 @@ export async function resetWerewolfGame(roomCode: RoomCode): Promise<void> {
   });
 }
 
+type SpyfallSnapshotKey =
+  | 'gameType' | 'hostUid' | 'createdAt' | 'players' | 'state'
+  | 'privateState' | 'spyGuess' | 'hostSecret' | 'spyVotes';
+
+export function subscribeSpyfallRoom(
+  roomCode: RoomCode,
+  currentPlayerId: PlayerId,
+  onRoom: (room: SpyfallRoom | null) => void,
+  onError?: RoomSubscriptionErrorHandler,
+): Unsubscribe {
+  const code = normalizeAndValidateRoomCode(roomCode);
+  const values: Partial<Record<SpyfallSnapshotKey, unknown>> = {};
+  const initialized = new Set<SpyfallSnapshotKey>();
+  let hostUnsubscribers: Unsubscribe[] = [];
+  const emit = (): void => {
+    const required: SpyfallSnapshotKey[] = ['gameType', 'hostUid', 'createdAt', 'players', 'state', 'privateState', 'spyGuess', 'hostSecret', 'spyVotes'];
+    if (!required.every((key) => initialized.has(key))) return;
+    if (values.hostUid === null || values.hostUid === undefined) return onRoom(null);
+    try {
+      const candidate: Record<string, unknown> = {
+        gameType: values.gameType, hostUid: values.hostUid, createdAt: values.createdAt,
+        players: values.players, state: values.state, spyGuess: values.spyGuess,
+        private: isRecord(values.privateState) ? { [currentPlayerId]: values.privateState } : {},
+      };
+      if (values.hostUid === currentPlayerId) {
+        candidate.hostSecret = values.hostSecret;
+        candidate.spyVotes = values.spyVotes;
+      }
+      const room = parseRoom(code, candidate);
+      if (room.gameType !== 'spyfall') throw new Error(`Room ${code} is not a Spyfall room`);
+      onRoom(room);
+    } catch (error: unknown) { onError?.(error instanceof Error ? error : new Error('Unable to parse Spyfall room')); }
+  };
+  const listen = (key: SpyfallSnapshotKey, childPath: string): Unsubscribe => onValue(
+    ref(firebaseDatabase, roomPath(code, childPath)),
+    (snapshot) => { values[key] = snapshot.val(); initialized.add(key); emit(); },
+    (error) => onError?.(error),
+  );
+  const hostListener = onValue(ref(firebaseDatabase, roomPath(code, 'hostUid')), (snapshot) => {
+    values.hostUid = snapshot.val(); initialized.add('hostUid');
+    hostUnsubscribers.forEach((unsubscribe) => { unsubscribe(); }); hostUnsubscribers = [];
+    if (snapshot.val() === currentPlayerId) {
+      hostUnsubscribers = [listen('hostSecret', 'hostSecret'), listen('spyVotes', 'spyVotes')];
+    } else {
+      values.hostSecret = null; values.spyVotes = null;
+      initialized.add('hostSecret'); initialized.add('spyVotes');
+    }
+    emit();
+  }, (error) => onError?.(error));
+  const unsubscribers = [
+    listen('gameType', 'gameType'), hostListener, listen('createdAt', 'createdAt'),
+    listen('players', 'players'), listen('state', 'state'),
+    listen('privateState', `private/${currentPlayerId}`), listen('spyGuess', 'spyGuess'),
+  ];
+  return () => { unsubscribers.forEach((unsubscribe) => { unsubscribe(); }); hostUnsubscribers.forEach((unsubscribe) => { unsubscribe(); }); };
+}
+
 type InsiderSnapshotKey =
   | 'gameType'
   | 'hostUid'
@@ -1599,6 +1690,16 @@ export function subscribeRoom(
 
       if (gameType === null) {
         onRoom(null);
+        return;
+      }
+
+      if (gameType === 'spyfall') {
+        const currentPlayerId = firebaseAuth.currentUser?.uid;
+        if (!currentPlayerId) {
+          onError?.(new Error('Anonymous sign-in is required before subscribing to Spyfall'));
+          return;
+        }
+        innerUnsubscribe = subscribeSpyfallRoom(code, currentPlayerId, onRoom, onError);
         return;
       }
 

@@ -1,0 +1,42 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomCode": {
+        ".read": "auth != null && data.child('hostUid').val() == auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() == auth.uid && (newData.child('gameType').val() == 'spyfall' || newData.child('gameType').val() == 'insider' || newData.child('gameType').val() == 'werewolf')) || (data.exists() && data.child('hostUid').val() == auth.uid && newData.child('hostUid').val() == auth.uid))",
+        "gameType": { ".read": "auth != null" },
+        "hostUid": { ".read": "auth != null" },
+        "createdAt": { ".read": "auth != null" },
+        "state": { ".read": "auth != null" },
+        "players": {
+          ".read": "auth != null",
+          "$uid": { ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($roomCode).child('hostUid').exists()" }
+        },
+        "private": {
+          "$uid": {
+            ".read": "auth != null && auth.uid == $uid",
+            "voteLocks": { "$id": { ".write": "auth != null && auth.uid == $uid && !data.exists() && newData.val() == true" } }
+          }
+        },
+        "hostSecret": { ".read": "auth != null && root.child('rooms').child($roomCode).child('hostUid').val() == auth.uid" },
+        "spyGuess": { ".read": "auth != null" },
+        "spyVotes": {
+          "$accusationId": {
+            "$uid": { ".read": "auth != null && auth.uid == $uid", ".write": "auth != null && auth.uid == $uid && !data.exists()" }
+          }
+        },
+        "insiderVotes": { ".read": "auth != null && root.child('rooms').child($roomCode).child('private').child(auth.uid).child('role').val() == 'INSIDER'", "$voteId": { "$uid": { ".write": "auth != null && auth.uid == $uid && !data.exists()" } } },
+        "insiderVoteReceipts": { ".read": "auth != null", "$voteId": { "$uid": { ".write": "auth != null && auth.uid == $uid && !data.exists() && newData.val() == true" } } },
+        "actions": { "$night": { "$phaseId": { "$uid": { ".read": "auth != null && auth.uid == $uid", ".write": "auth != null && auth.uid == $uid && !data.exists()" } } } },
+        "teamSignals": { "$night": { "$phaseId": { "$channel": { ".read": "auth != null && $channel == 'werewolves' && root.child('rooms').child($roomCode).child('private').child(auth.uid).child('role').child('cat').val() == 'Werewolves'", "$uid": { ".write": "auth != null && auth.uid == $uid" } } } } },
+        "teamChat": { "$night": { "$phaseId": { "$channel": { ".read": "auth != null && $channel == 'werewolves' && root.child('rooms').child($roomCode).child('private').child(auth.uid).child('role').child('cat').val() == 'Werewolves'", "$messageId": { ".write": "auth != null && !data.exists() && newData.child('senderUid').val() == auth.uid" } } } } },
+        "votes": { "$voteId": { "$uid": { ".read": "auth != null && auth.uid == $uid", ".write": "auth != null && auth.uid == $uid && !data.exists()" } } },
+        "voteReceipts": { "$voteId": { "$uid": { ".write": "auth != null && auth.uid == $uid && !data.exists() && newData.val() == true" } } },
+        "confirmVotes": { "$confirmId": { "$uid": { ".read": "auth != null && auth.uid == $uid", ".write": "auth != null && auth.uid == $uid && !data.exists()" } } },
+        "confirmReceipts": { "$confirmId": { "$uid": { ".write": "auth != null && auth.uid == $uid && !data.exists() && newData.val() == true" } } }
+      }
+    }
+  }
+}
