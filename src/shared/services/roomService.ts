@@ -427,6 +427,12 @@ export async function joinRoom(roomCode: RoomCode, playerName: string): Promise<
   }
 
   const currentPlayer = room.players[user.uid];
+  const rosterIsLocked = room.state.status !== 'lobby' && room.state.status !== 'result';
+
+  if (!currentPlayer && rosterIsLocked) {
+    throw new Error('New players cannot join after the game has started');
+  }
+
   const basePlayer: Player = {
     name: normalizeName(playerName),
     isHost: user.uid === room.hostUid,
