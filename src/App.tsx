@@ -10,8 +10,18 @@ interface BrowserLocation {
 }
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/u, '');
+const fallbackRouteParameter = '__route';
 
 function readBrowserLocation(): BrowserLocation {
+  const searchParameters = new URLSearchParams(window.location.search);
+  const fallbackRoute = searchParameters.get(fallbackRouteParameter);
+
+  if (fallbackRoute?.startsWith('/')) {
+    searchParameters.delete(fallbackRouteParameter);
+    const search = searchParameters.toString();
+    return { pathname: fallbackRoute, search: search ? `?${search}` : '' };
+  }
+
   const pathname = window.location.pathname.startsWith(basePath)
     ? window.location.pathname.slice(basePath.length) || '/'
     : window.location.pathname;
@@ -20,6 +30,20 @@ function readBrowserLocation(): BrowserLocation {
 
 export function App() {
   const [location, setLocation] = useState(readBrowserLocation);
+
+  useEffect(() => {
+    const searchParameters = new URLSearchParams(window.location.search);
+    const fallbackRoute = searchParameters.get(fallbackRouteParameter);
+    if (!fallbackRoute?.startsWith('/')) return;
+
+    searchParameters.delete(fallbackRouteParameter);
+    const search = searchParameters.toString();
+    window.history.replaceState(
+      null,
+      '',
+      `${basePath}${fallbackRoute}${search ? `?${search}` : ''}${window.location.hash}`,
+    );
+  }, []);
 
   useEffect(() => {
     const handleLocationChange = (): void => { setLocation(readBrowserLocation()); };

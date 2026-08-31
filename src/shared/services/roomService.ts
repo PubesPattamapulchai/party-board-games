@@ -12,6 +12,7 @@ import {
   type Unsubscribe,
   type User,
 } from '../../lib/firebase';
+import { GAME_PLAYER_LIMITS } from '../config/gameLimits';
 import type {
   GameRoom,
   GameType,
@@ -457,12 +458,9 @@ export async function joinRoom(roomCode: RoomCode, playerName: string): Promise<
     throw new Error('Room does not exist');
   }
 
-  if (
-    room.gameType === 'insider' &&
-    !room.players[user.uid] &&
-    Object.keys(room.players).length >= 6
-  ) {
-    throw new Error('Insider rooms support at most 6 players');
+  const playerLimit = GAME_PLAYER_LIMITS[room.gameType];
+  if (!room.players[user.uid] && Object.keys(room.players).length >= playerLimit.maximum) {
+    throw new Error(`This room supports at most ${String(playerLimit.maximum)} players`);
   }
 
   const currentPlayer = room.players[user.uid];

@@ -46,6 +46,13 @@ function frozenDeckKey(roomCode: string): string {
   return `insider:frozen-words:${roomCode}`;
 }
 
+function playerRoomUrl(roomCode: string): URL {
+  return new URL(
+    `${import.meta.env.BASE_URL}room/${encodeURIComponent(roomCode)}`,
+    window.location.origin,
+  );
+}
+
 function readFrozenWords(roomCode: string): string[] {
   try {
     const stored = window.sessionStorage.getItem(frozenDeckKey(roomCode));
@@ -239,8 +246,7 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
   };
 
   const handleCopyPlayerLink = (): void => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('room', room.code);
+    const url = playerRoomUrl(room.code);
     void navigator.clipboard
       .writeText(url.toString())
       .then(() => {
@@ -255,8 +261,7 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
   };
 
   const handleSharePlayerLink = (): void => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('room', room.code);
+    const url = playerRoomUrl(room.code);
     const share: unknown = Reflect.get(navigator, 'share');
     if (typeof share === 'function') {
       const shareResult: unknown = Reflect.apply(share, navigator, [{

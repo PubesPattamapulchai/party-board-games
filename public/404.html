@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Redirecting…</title>
+    <script>
+      (function () {
+        var basePath = '/party-board-games/';
+        var currentPath = window.location.pathname;
+        if (!currentPath.startsWith(basePath)) return;
+
+        var route = currentPath.slice(basePath.length);
+        var search = new URLSearchParams(window.location.search);
+        search.set('__route', '/' + route.replace(/^\/+/, ''));
+        window.location.replace(basePath + '?' + search.toString() + window.location.hash);
+      }());
+    </script>
+  </head>
+  <body></body>
+</html>
