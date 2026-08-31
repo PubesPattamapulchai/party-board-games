@@ -426,17 +426,22 @@ export async function createRoom(options: CreateRoomOptions): Promise<GameRoom> 
   for (let attempt = 0; attempt < MAX_ROOM_CODE_ATTEMPTS; attempt += 1) {
     const code = generateRoomCode();
     const room = createInitialRoom(code, user.uid, createdAt, options);
-    const transaction = await runTransaction(
-      ref(firebaseDatabase, roomPath(code)),
-      (currentValue: unknown) => (currentValue === null ? serializeRoom(room) : undefined),
-      { applyLocally: false },
-    );
 
-    if (transaction.committed) {
+    try {
+      // A transaction must be allowed to read the room first.  New rooms have no
+      // host yet, so our privacy-preserving rules rightly deny that read.  A plain
+      // write only needs the creation rule, which verifies the host UID and game.
+      await set(ref(firebaseDatabase, roomPath(code)), serializeRoom(room));
       await onDisconnect(
         ref(firebaseDatabase, roomPath(code, `players/${user.uid}/connected`)),
       ).set(false);
       return room;
+    } catch (error: unknown) {
+      // A code collision is denied by the rules because another host owns that
+      // room. Try another generated code, but preserve the final useful error.
+      if (attempt === MAX_ROOM_CODE_ATTEMPTS - 1) {
+        throw error;
+      }
     }
   }
 
