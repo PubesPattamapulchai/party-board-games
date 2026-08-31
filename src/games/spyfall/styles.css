@@ -1,0 +1,302 @@
+.spyfall-game {
+  --spyfall-bg: #08111f;
+  --spyfall-panel: #101c2d;
+  --spyfall-line: #29415f;
+  --spyfall-text: #edf6ff;
+  --spyfall-muted: #9eb1c8;
+  --spyfall-accent: #35c2ff;
+  --spyfall-danger: #ff5c75;
+  --spyfall-gold: #ffd166;
+  min-height: 100%;
+  padding: 1.75rem;
+  color: var(--spyfall-text);
+  background:
+    radial-gradient(circle at 20% 0, #143253 0, transparent 35%),
+    linear-gradient(180deg, #07101d, var(--spyfall-bg) 60%, #07101d);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.spyfall-game *,
+.spyfall-game *::before,
+.spyfall-game *::after {
+  box-sizing: border-box;
+}
+
+.spyfall-game__header,
+.spyfall-game__room-row,
+.spyfall-game__pills,
+.spyfall-game__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.spyfall-game__header {
+  width: min(61.25rem, 100%);
+  margin: 0 auto 1.125rem;
+}
+
+.spyfall-game__header h1,
+.spyfall-game__header p,
+.spyfall-game__panel h2 {
+  margin: 0;
+}
+
+.spyfall-game__header p,
+.spyfall-game__guess p {
+  color: var(--spyfall-muted);
+}
+
+.spyfall-game__logo {
+  display: grid;
+  width: 2.875rem;
+  height: 2.875rem;
+  place-items: center;
+  border: 1px solid #2e5b7d;
+  border-radius: 0.875rem;
+  background: linear-gradient(145deg, #113859, #0a1d31);
+  font-size: 1.5rem;
+}
+
+.spyfall-game__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 0.875rem;
+  width: min(61.25rem, 100%);
+  margin: 0 auto;
+}
+
+.spyfall-game__panel {
+  padding: 1rem;
+  border: 1px solid var(--spyfall-line);
+  border-radius: 1.125rem;
+  background: linear-gradient(180deg, rgb(20 36 58 / 92%), rgb(12 23 38 / 96%));
+  box-shadow: 0 1rem 2.375rem rgb(0 0 0 / 24%);
+}
+
+.spyfall-game__stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.spyfall-game__room-row {
+  justify-content: space-between;
+}
+
+.spyfall-game__pills span,
+.spyfall-game__status {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #28415f;
+  border-radius: 0.75rem;
+  background: #0b1828;
+  color: #b9c9dc;
+  font-size: 0.8rem;
+}
+
+.spyfall-game .room-code__value {
+  color: var(--spyfall-gold);
+  font-size: 2rem;
+  font-weight: 950;
+  letter-spacing: 0.25rem;
+}
+
+.spyfall-game .room-code__label {
+  display: block;
+  color: var(--spyfall-muted);
+  font-size: 0.75rem;
+}
+
+.spyfall-game .room-code {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.spyfall-game .button,
+.spyfall-game__location {
+  min-height: 2.625rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #365272;
+  border-radius: 0.75rem;
+  background: #203653;
+  color: var(--spyfall-text);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.spyfall-game .button--primary {
+  border-color: #41bff5;
+  background: linear-gradient(145deg, #1fa6e6, #1478b4);
+}
+
+.spyfall-game .button--danger {
+  border-color: #ff7085;
+  background: linear-gradient(145deg, #e64a63, #a9263a);
+}
+
+.spyfall-game .button:disabled,
+.spyfall-game__location:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.spyfall-game .timer {
+  color: var(--spyfall-text);
+  font-size: clamp(2.75rem, 8vw, 3.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 950;
+}
+
+.spyfall-game__vote,
+.spyfall-game__guess,
+.spyfall-game__result {
+  padding: 1rem;
+  border: 1px solid #315270;
+  border-radius: 1rem;
+  background: #0b1726;
+}
+
+.spyfall-game__locations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  max-height: 18.75rem;
+  overflow: auto;
+}
+
+.spyfall-game__location {
+  background: #0e1b2c;
+}
+
+.spyfall-game__location--selected {
+  border-color: var(--spyfall-accent);
+  background: #143551;
+  outline: 2px solid var(--spyfall-gold);
+}
+
+.spyfall-game__secret {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.125rem;
+  border: 1px solid #315270;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 50% 0, rgb(53 194 255 / 18%), transparent 45%), #0b1726;
+  text-align: center;
+}
+
+.spyfall-game__secret--spy {
+  border-color: #6b3441;
+  background: radial-gradient(circle at 50% 0, rgb(255 92 117 / 18%), transparent 45%), #1b1018;
+}
+
+.spyfall-game__secret strong {
+  font-size: 1.75rem;
+}
+
+.spyfall-game__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(61.25rem, 100%);
+  margin: 0 auto 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--spyfall-danger);
+  border-radius: 0.75rem;
+  background: #35131b;
+  color: #ffd9df;
+}
+
+.spyfall-game .player-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spyfall-game .player-list__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.7rem;
+  border: 1px solid #233852;
+  border-radius: 0.75rem;
+  background: #0d1827;
+}
+
+.spyfall-game .player-list__presence {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #63758b;
+}
+
+.spyfall-game .player-list__presence--online {
+  background: #49d49d;
+}
+
+.spyfall-game .player-list__name {
+  flex: 1;
+}
+
+.spyfall-game .player-list__host,
+.spyfall-game .player-list__eliminated {
+  color: var(--spyfall-muted);
+  font-size: 0.75rem;
+}
+
+.spyfall-game .modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(3 8 15 / 78%);
+}
+
+.spyfall-game .modal {
+  width: min(32rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--spyfall-line);
+  border-radius: 1rem;
+  background: var(--spyfall-panel);
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 45%);
+}
+
+.spyfall-game .modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.spyfall-game .modal__content {
+  margin-top: 1rem;
+}
+
+.spyfall-game select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #35506f;
+  border-radius: 0.75rem;
+  background: #0a1524;
+  color: var(--spyfall-text);
+}
+
+@media (max-width: 47.5rem) {
+  .spyfall-game {
+    padding: 1rem;
+  }
+
+  .spyfall-game__grid,
+  .spyfall-game__locations {
+    grid-template-columns: 1fr;
+  }
+}
