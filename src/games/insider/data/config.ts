@@ -2,7 +2,6 @@ import type { InsiderRole } from '../../../shared/types/room';
 import type { InsiderRoleMeta } from '../types';
 
 export const INSIDER_MINIMUM_PLAYERS = 3;
-export const INSIDER_MAXIMUM_PLAYERS = 6;
 export const INSIDER_QUESTION_DURATION_SECONDS = 5 * 60;
 export const INSIDER_VOTE_DURATION_SECONDS = 60;
 

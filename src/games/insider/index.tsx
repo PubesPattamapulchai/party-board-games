@@ -348,7 +348,7 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
                 </div>
               )}
               <Button
-                disabled={playerIds.length < 3 || playerIds.length > 6 || wordCount === 0}
+                disabled={playerIds.length < 3 || wordCount === 0}
                 loading={busyAction === 'start'}
                 onClick={handleStartRound}
               >
@@ -473,7 +473,7 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
         </section>
 
         <aside className="insider-game__panel insider-game__stack">
-          <h2>ผู้เล่น ({playerIds.length} / 6)</h2>
+          <h2>ผู้เล่น ({playerIds.length})</h2>
           <PlayerList players={room.players} currentPlayerId={currentPlayerId} />
           <div className="insider-game__legend">
             <span>🎙️ Master รู้คำ</span>

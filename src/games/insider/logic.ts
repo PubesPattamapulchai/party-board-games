@@ -11,7 +11,6 @@ import type {
 import { assignRoles } from '../../shared/utils/roleAssign';
 import type { RandomSource } from '../../shared/utils/shuffle';
 import {
-  INSIDER_MAXIMUM_PLAYERS,
   INSIDER_MINIMUM_PLAYERS,
   INSIDER_QUESTION_DURATION_SECONDS,
   INSIDER_ROLE_META,
@@ -51,13 +50,8 @@ function randomIndex(length: number, random: RandomSource): number {
 }
 
 function assertPlayerCount(playerIds: readonly PlayerId[]): void {
-  if (
-    playerIds.length < INSIDER_MINIMUM_PLAYERS ||
-    playerIds.length > INSIDER_MAXIMUM_PLAYERS
-  ) {
-    throw new RangeError(
-      `Insider requires ${String(INSIDER_MINIMUM_PLAYERS)}-${String(INSIDER_MAXIMUM_PLAYERS)} players`,
-    );
+  if (playerIds.length < INSIDER_MINIMUM_PLAYERS) {
+    throw new RangeError(`Insider requires at least ${String(INSIDER_MINIMUM_PLAYERS)} players`);
   }
 
   if (new Set(playerIds).size !== playerIds.length) {
