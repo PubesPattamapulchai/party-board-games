@@ -15,7 +15,6 @@ import type {
   SpyfallRoundPlan,
   SpyfallVoteTally,
 } from './types';
-import { SPYFALL_MINIMUM_PLAYERS } from './data/config';
 
 const ROUND_ID_RADIX = 36;
 const ROUND_ID_RANDOM_SPACE = ROUND_ID_RADIX ** 4;
@@ -68,10 +67,6 @@ export function assignSpyfallRoles(
   roundNumber: number,
   random: RandomSource,
 ): { spyUid: PlayerId; privateState: Record<PlayerId, SpyfallPrivateState> } {
-  if (playerIds.length < SPYFALL_MINIMUM_PLAYERS) {
-    throw new Error('Spyfall requires at least three players');
-  }
-
   if (new Set(playerIds).size !== playerIds.length) {
     throw new Error('Player IDs must be unique');
   }

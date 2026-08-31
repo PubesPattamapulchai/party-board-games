@@ -276,7 +276,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
                   <div className={roleKeys.length === playerIds.length ? 'werewolf-game__ok' : 'werewolf-game__warning'}>
                     บทบาท {roleKeys.length} / ผู้เล่น {playerIds.length} · Balance {balancePoints > 0 ? '+' : ''}{balancePoints}
                   </div>
-                  <Button disabled={roleKeys.length !== playerIds.length || playerIds.length < 2} loading={busyAction === 'assign'} onClick={handleAssign}>
+                  <Button disabled={roleKeys.length !== playerIds.length} loading={busyAction === 'assign'} onClick={handleAssign}>
                     สุ่มและแจกบทบาท
                   </Button>
                 </>

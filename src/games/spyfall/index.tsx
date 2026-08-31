@@ -475,7 +475,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
 
           {room.state.status === 'lobby' && isHost ? (
             <Button
-              disabled={playerIds.length < 3}
+              disabled={false}
               loading={busyAction === 'start'}
               onClick={handleStartRound}
             >

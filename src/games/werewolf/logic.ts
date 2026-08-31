@@ -141,7 +141,6 @@ export function assignWerewolfRoles(
   if (playerIds.length !== roles.length) {
     throw new Error(`Role count (${String(roles.length)}) must match player count (${String(playerIds.length)})`);
   }
-  if (playerIds.length < 2) throw new Error('Werewolf needs at least two players');
 
   const shuffledPlayers = shuffle(playerIds, random);
   const shuffledRoles = shuffle(roles, random);
