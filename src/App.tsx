@@ -9,8 +9,13 @@ interface BrowserLocation {
   search: string;
 }
 
+const basePath = import.meta.env.BASE_URL.replace(/\/$/u, '');
+
 function readBrowserLocation(): BrowserLocation {
-  return { pathname: window.location.pathname, search: window.location.search };
+  const pathname = window.location.pathname.startsWith(basePath)
+    ? window.location.pathname.slice(basePath.length) || '/'
+    : window.location.pathname;
+  return { pathname, search: window.location.search };
 }
 
 export function App() {
@@ -23,8 +28,9 @@ export function App() {
   }, []);
 
   const navigate = useCallback<Navigate>((destination, options) => {
-    if (options?.replace) window.history.replaceState(null, '', destination);
-    else window.history.pushState(null, '', destination);
+    const target = `${basePath}${destination}`;
+    if (options?.replace) window.history.replaceState(null, '', target);
+    else window.history.pushState(null, '', target);
     window.dispatchEvent(new PopStateEvent('popstate'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
