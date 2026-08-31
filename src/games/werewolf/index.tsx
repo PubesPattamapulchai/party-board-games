@@ -20,7 +20,6 @@ import {
   type WerewolfPackChannelSnapshot,
 } from '../../shared/services/roomService';
 import { getServerNow } from '../../shared/services/serverClockService';
-import { GAME_PLAYER_LIMITS } from '../../shared/config/gameLimits';
 import type { PlayerId, WerewolfConfirmChoice } from '../../shared/types/room';
 import { getWerewolfPreset, getWerewolfRole, WEREWOLF_ROLES } from './data/roles';
 import type { WerewolfGameProps } from './types';
@@ -277,7 +276,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
                   <div className={roleKeys.length === playerIds.length ? 'werewolf-game__ok' : 'werewolf-game__warning'}>
                     บทบาท {roleKeys.length} / ผู้เล่น {playerIds.length} · Balance {balancePoints > 0 ? '+' : ''}{balancePoints}
                   </div>
-                  <Button disabled={roleKeys.length !== playerIds.length || playerIds.length < GAME_PLAYER_LIMITS.werewolf.minimum || playerIds.length > GAME_PLAYER_LIMITS.werewolf.maximum} loading={busyAction === 'assign'} onClick={handleAssign}>
+                  <Button disabled={roleKeys.length !== playerIds.length || playerIds.length < 2} loading={busyAction === 'assign'} onClick={handleAssign}>
                     สุ่มและแจกบทบาท
                   </Button>
                 </>

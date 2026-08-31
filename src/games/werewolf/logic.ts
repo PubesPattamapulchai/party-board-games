@@ -12,7 +12,6 @@ import type {
   WerewolfTurnBehavior,
 } from '../../shared/types/room';
 import { shuffle } from '../../shared/utils/shuffle';
-import { GAME_PLAYER_LIMITS } from '../../shared/config/gameLimits';
 import { getWerewolfRole } from './data/roles';
 import type {
   WerewolfAssignmentPlan,
@@ -142,10 +141,7 @@ export function assignWerewolfRoles(
   if (playerIds.length !== roles.length) {
     throw new Error(`Role count (${String(roles.length)}) must match player count (${String(playerIds.length)})`);
   }
-  const limits = GAME_PLAYER_LIMITS.werewolf;
-  if (playerIds.length < limits.minimum || playerIds.length > limits.maximum) {
-    throw new Error(`Werewolf requires ${String(limits.minimum)}–${String(limits.maximum)} players`);
-  }
+  if (playerIds.length < 2) throw new Error('Werewolf needs at least two players');
 
   const shuffledPlayers = shuffle(playerIds, random);
   const shuffledRoles = shuffle(roles, random);
