@@ -189,7 +189,7 @@ B แพ้
 - `getServerNow()` ใช้ `get()` กับ `.info/serverTimeOffset` ซึ่งยังไม่เคยยืนยันว่าทำงานกับ Firebase จริง ต้องพิสูจน์ก่อนพึ่งพา
 - Host มีสิทธิ์เขียนทั้งห้องจาก rule ชั้นบน (`firebase.rules.json:9`) และ rule ชั้นล่างถอนสิทธิ์นั้นไม่ได้
 - ยังไม่รู้ว่า rules ที่ deploy อยู่ตรงกับไฟล์ใน repo หรือไม่ และไฟล์นี้ใช้ร่วมกันทั้งสามเกม ให้ถือ **ฉบับที่ใช้จริงอยู่เป็นฐาน** แล้วรวมส่วนของ Insider เข้าไป ผู้ใช้ต้องคัดลอกฉบับจริงจาก Firebase console มาให้ก่อนเริ่มแก้ rules [เราตัดสินใจ]
-- เครื่องพัฒนามี Node v26.13.1 แบบพกพาที่ไม่อยู่ใน PATH และ npm ในชุดนั้นใช้ไม่ได้ มี Java 8 ขณะที่ [เอกสาร Firebase](https://firebase.google.com/docs/emulator-suite/install_and_configure) ระบุว่า emulator ต้องใช้ JDK 11 ขึ้นไป
+- เครื่องพัฒนามี Node v26.13.1 แบบพกพาที่ไม่อยู่ใน PATH และ npm ในชุดนั้นใช้ไม่ได้ มี Java 8 ขณะที่ [เอกสาร Firebase](https://firebase.google.com/docs/emulator-suite/install_and_configure) ระบุว่า emulator ต้องใช้ JDK 25 ขึ้นไป
 - repo ยังไม่มีเทส และห้ามแก้โฟลเดอร์ `insider/`, `spyfall/`, `werewolf/` ที่ราก
 
 ## 8. แนวทางที่พิจารณา
