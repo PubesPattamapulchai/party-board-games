@@ -5,6 +5,8 @@ export interface PlayerListProps {
   currentPlayerId?: PlayerId;
   emptyLabel?: string;
   className?: string;
+  /** Adds a remove button to everyone except the Host. */
+  onRemove?: (playerId: PlayerId) => void;
 }
 
 export function PlayerList({
@@ -12,6 +14,7 @@ export function PlayerList({
   currentPlayerId,
   emptyLabel = 'Waiting for players…',
   className = '',
+  onRemove,
 }: PlayerListProps) {
   const entries = Object.entries(players).sort(
     ([, left], [, right]) => left.joinedAt - right.joinedAt,
@@ -37,6 +40,16 @@ export function PlayerList({
           </span>
           {player.isHost ? <span className="player-list__host">Host</span> : null}
           {player.alive === false ? <span className="player-list__eliminated">Eliminated</span> : null}
+          {onRemove && !player.isHost ? (
+            <button
+              aria-label={`นำ ${player.name} ออก`}
+              className="player-list__remove"
+              onClick={() => { onRemove(playerId); }}
+              type="button"
+            >
+              นำออก
+            </button>
+          ) : null}
         </li>
       ))}
     </ul>

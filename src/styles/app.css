@@ -132,6 +132,7 @@ button { touch-action: manipulation; }
 .player-list__host, .player-list__eliminated { padding: .22rem .4rem; border-radius: .4rem; color: #e9c77e; background: #352b17; font-size: .65rem; font-weight: 850; }
 .player-list__eliminated { color: #f3aab6; background: #391a22; }
 .player-list__empty { color: #8996aa; }
+.player-list__remove { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #743744; border-radius: .6rem; color: #ffb3c0; background: transparent; cursor: pointer; font: inherit; font-size: .85rem; }
 
 .route-loader { display: flex; align-items: center; gap: .7rem; color: #aab5c6; }
 .route-loader span { width: 1rem; height: 1rem; border: 2px solid #344057; border-top-color: #8da0ff; border-radius: 50%; animation: spin .75s linear infinite; }

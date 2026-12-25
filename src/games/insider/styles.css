@@ -40,10 +40,33 @@
 .insider-game__phase,
 .insider-game__result { padding: 18px; border: 1px solid var(--insider-line); border-radius: 14px; background: #100f0c; }
 .insider-game__result { border-color: var(--insider-gold); }
+.insider-game__match-bar { margin: 0; padding: 10px 14px; border: 1px solid var(--insider-line); border-radius: 10px; color: #d8ccb1; background: #100f0c; font-variant-numeric: tabular-nums; }
+.insider-game__match-bar strong { color: var(--insider-gold); }
+.insider-game__phase p,
+.insider-game__result p { margin: 0; }
+.insider-game .insider-game__hint { margin: 0; color: #b9ad92; font-size: 14px; }
+.insider-game__loops { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.insider-game__stepper { display: flex; align-items: center; gap: 6px; }
+.insider-game__stepper output { min-width: 64px; text-align: center; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.insider-game__step { width: 44px; height: 44px; border: 1px solid var(--insider-gold); border-radius: 10px; color: var(--insider-gold); background: transparent; cursor: pointer; font-size: 22px; line-height: 1; }
+.insider-game__step:disabled { opacity: .35; cursor: not-allowed; }
+.insider-game__host-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--insider-line); color: #b9ad92; }
+.insider-game__scores { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.insider-game__scores th,
+.insider-game__scores td { padding: 10px 6px; border-bottom: 1px solid var(--insider-line); text-align: left; overflow-wrap: anywhere; }
+.insider-game__scores thead th { color: #b9ad92; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.insider-game__scores tbody th { font-weight: 600; }
+.insider-game__scores:not(.insider-game__scores--final) :is(th, td):nth-child(n + 3) { text-align: right; }
+.insider-game__row--gained td:nth-child(3) { color: var(--insider-gold); font-weight: 700; }
+.insider-game__scores--final td:last-child { font-size: 20px; font-weight: 700; }
+.insider-game__row--loser { background: #341717; }
+.insider-game__loser { margin-left: 10px; padding: 3px 10px; border-radius: 999px; color: #fff; background: #a33232; font-size: 13px; }
 .insider-game__deck { display: flex; flex-direction: column; gap: 8px; }
-.insider-game__deck textarea { min-height: 180px; resize: vertical; padding: 12px; border: 1px solid var(--insider-line); border-radius: 10px; color: var(--insider-cream); background: #090909; }
+.insider-game__deck summary { min-height: 44px; display: flex; align-items: center; color: var(--insider-gold); cursor: pointer; }
+.insider-game__deck textarea { box-sizing: border-box; width: 100%; min-height: 180px; resize: vertical; padding: 12px; border: 1px solid var(--insider-line); border-radius: 10px; color: var(--insider-cream); background: #090909; }
 .insider-game__suspects { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
-.insider-game__suspect { padding: 12px; border: 1px solid var(--insider-line); border-radius: 10px; color: var(--insider-cream); background: #211c13; cursor: pointer; }
+.insider-game__suspect { min-height: 44px; padding: 12px; border: 1px solid var(--insider-line); border-radius: 10px; color: var(--insider-cream); background: #211c13; cursor: pointer; }
+.insider-game__suspect:disabled { opacity: .5; cursor: not-allowed; }
 .insider-game__suspect--selected { border-color: var(--insider-gold); color: #171108; background: var(--insider-gold); }
 .insider-game__error { display: flex; justify-content: space-between; gap: 12px; max-width: 1120px; margin: 0 auto 16px; padding: 12px; border: 1px solid #b84b4b; border-radius: 10px; background: #341717; }
 .insider-game__secret { text-align: center; }
@@ -52,7 +75,7 @@
 .insider-game__word { margin-top: 18px; padding: 16px; border: 1px solid var(--insider-gold); border-radius: 12px; }
 .insider-game__word span { display: block; color: var(--insider-gold); font-size: 11px; letter-spacing: .15em; }
 .insider-game__word strong { display: block; margin-top: 6px; font-size: 28px; }
-.insider-game .button { padding: 10px 16px; border: 1px solid var(--insider-gold); border-radius: 10px; color: #171108; background: var(--insider-gold); cursor: pointer; font-weight: 700; }
+.insider-game .button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--insider-gold); border-radius: 10px; color: #171108; background: var(--insider-gold); cursor: pointer; font-weight: 700; }
 .insider-game .button--secondary,
 .insider-game .button--ghost { color: var(--insider-gold); background: transparent; }
 .insider-game .button--danger { border-color: #d66565; color: #fff; background: #8d2929; }
