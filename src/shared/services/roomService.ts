@@ -7,7 +7,6 @@ import {
   ref,
   runTransaction,
   set,
-  signInAnonymously,
   update,
   type Unsubscribe,
   type User,
@@ -58,7 +57,17 @@ import {
   transitionWerewolfPhase,
 } from '../../games/werewolf/logic';
 import { secureRandom } from '../utils/random';
-import { generateRoomCode, isValidRoomCode, normalizeRoomCode } from '../utils/roomCode';
+import { generateRoomCode } from '../utils/roomCode';
+import {
+  ensureAnonymousUser,
+  HOST_ONLY_MESSAGE,
+  isRecord,
+  namedPlayers,
+  normalizeAndValidateRoomCode,
+  normalizeName,
+  ROOM_NOT_FOUND_MESSAGE,
+  roomPath,
+} from './roomCore';
 import { getServerNow } from './serverClockService';
 
 const MAX_ROOM_CODE_ATTEMPTS = 24;
@@ -100,39 +109,6 @@ export type EndGameState = SpyfallResultState | InsiderLobbyState;
 export type RoomSubscriber = (room: GameRoom | null) => void;
 export type RoomSubscriptionErrorHandler = (error: Error) => void;
 
-function roomPath(roomCode: RoomCode, childPath?: string): string {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  return `rooms/${code}${childPath ? `/${childPath}` : ''}`;
-}
-
-function normalizeAndValidateRoomCode(roomCode: string): RoomCode {
-  const code = normalizeRoomCode(roomCode);
-
-  if (!isValidRoomCode(code)) {
-    throw new Error('Room code must contain exactly four unambiguous characters');
-  }
-
-  return code;
-}
-
-function normalizeName(name: string): string {
-  const normalized = name.trim();
-
-  if (normalized.length === 0) {
-    throw new Error('Player name is required');
-  }
-
-  if (normalized.length > 40) {
-    throw new Error('Player name must not exceed 40 characters');
-  }
-
-  return normalized;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function isGameType(value: unknown): value is GameType {
   return value === 'spyfall' || value === 'insider' || value === 'werewolf';
 }
@@ -159,6 +135,7 @@ function parseRoom(roomCode: RoomCode, value: unknown): GameRoom {
     ...value,
     code: roomCode,
     gameType,
+    players: namedPlayers(players),
     private: isRecord(privateState) ? privateState : {},
   };
 
@@ -176,14 +153,6 @@ function serializeRoom(room: GameRoom): Record<string, unknown> {
   const storedRoom: Record<string, unknown> = { ...room };
   delete storedRoom.code;
   return storedRoom;
-}
-
-async function ensureAnonymousUser(): Promise<User> {
-  if (firebaseAuth.currentUser) {
-    return firebaseAuth.currentUser;
-  }
-
-  return (await signInAnonymously(firebaseAuth)).user;
 }
 
 function createHostPlayer(
@@ -396,11 +365,11 @@ async function requireHost(roomCode: RoomCode): Promise<GameRoom> {
   const room = await readRoomForPlayer(roomCode, user.uid);
 
   if (!room) {
-    throw new Error('Room does not exist');
+    throw new Error(ROOM_NOT_FOUND_MESSAGE);
   }
 
   if (room.hostUid !== user.uid) {
-    throw new Error('Only the room host can perform this operation');
+    throw new Error(HOST_ONLY_MESSAGE);
   }
 
   return room;
@@ -409,9 +378,9 @@ async function requireHost(roomCode: RoomCode): Promise<GameRoom> {
 async function requireCompleteWerewolfHost(roomCode: RoomCode): Promise<WerewolfRoom> {
   const user = await ensureAnonymousUser();
   const room = await readCompleteRoom(roomCode);
-  if (!room) throw new Error('Room does not exist');
+  if (!room) throw new Error(ROOM_NOT_FOUND_MESSAGE);
   if (room.gameType !== 'werewolf') throw new Error('Room is not a Werewolf room');
-  if (room.hostUid !== user.uid) throw new Error('Only the room host can perform this operation');
+  if (room.hostUid !== user.uid) throw new Error(HOST_ONLY_MESSAGE);
   return room;
 }
 
@@ -450,7 +419,7 @@ export async function joinRoom(roomCode: RoomCode, playerName: string): Promise<
   const room = await readRoomForPlayer(code, user.uid);
 
   if (!room) {
-    throw new Error('Room does not exist');
+    throw new Error(ROOM_NOT_FOUND_MESSAGE);
   }
 
   const currentPlayer = room.players[user.uid];
@@ -511,6 +480,21 @@ export async function leaveRoom(roomCode: RoomCode, playerId?: PlayerId): Promis
   const connectedReference = ref(firebaseDatabase, roomPath(code, `players/${uid}/connected`));
   await onDisconnect(connectedReference).cancel();
   await set(connectedReference, false);
+}
+
+/** Works for every game, but only while nobody is playing. */
+export async function removePlayer(roomCode: RoomCode, playerId: PlayerId): Promise<void> {
+  const code = normalizeAndValidateRoomCode(roomCode);
+  const room = await requireHost(code);
+
+  if (playerId === room.hostUid) {
+    throw new Error('นำ Host ออกจากห้องไม่ได้');
+  }
+  if (room.state.status !== 'lobby' && room.state.status !== 'result') {
+    throw new Error('นำผู้เล่นออกได้เฉพาะก่อนเริ่มเกม');
+  }
+
+  await set(ref(firebaseDatabase, roomPath(code, `players/${playerId}`)), null);
 }
 
 export async function startGame(
