@@ -3,6 +3,7 @@ import { Button, Modal, PlayerList, RoomCodeDisplay, Timer } from '../../shared/
 import {
   beginSpyfallAccusation,
   finishSpyfallRound,
+  removePlayer,
   resumeSpyfallPlaying,
   startGame,
   submitSpyfallGuess,
@@ -30,7 +31,7 @@ import type {
 } from './types';
 import './styles.css';
 
-type BusyAction = 'start' | 'accuse' | 'vote' | 'guess' | 'finish' | null;
+type BusyAction = 'remove' | 'start' | 'accuse' | 'vote' | 'guess' | 'finish' | null;
 
 function normalizeError(error: unknown): Error {
   return error instanceof Error ? error : new Error('Spyfall action failed');
@@ -276,6 +277,10 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
     });
   };
 
+  const handleRemovePlayer = (playerId: string): void => {
+    void runAction('remove', () => removePlayer(room.code, playerId));
+  };
+
   const handleCopyPlayerLink = (): void => {
     const url = new URL(window.location.href);
     url.searchParams.set('room', room.code);
@@ -499,7 +504,13 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
 
         <aside className="spyfall-game__panel spyfall-game__stack">
           <h2>ผู้เล่น ({String(playerIds.length)} คน)</h2>
-          <PlayerList players={room.players} currentPlayerId={currentPlayerId} />
+          <PlayerList
+            currentPlayerId={currentPlayerId}
+            players={room.players}
+            {...(isHost && (room.state.status === 'lobby' || room.state.status === 'result')
+              ? { onRemove: handleRemovePlayer }
+              : {})}
+          />
           <div className="spyfall-game__status">
             ผู้เล่นทั่วไปเห็นสถานที่เดียวกันและบทบาทย่อยของตัวเอง ส่วน Spy ไม่รู้สถานที่
           </div>

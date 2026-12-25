@@ -7,6 +7,7 @@ import {
   closeWerewolfNominations,
   continueWerewolfGame,
   declareWerewolfSpecialWinner,
+  removePlayer,
   resetWerewolfGame,
   sendWerewolfPackMessage,
   sendWerewolfPackSignal,
@@ -27,7 +28,7 @@ import type { WerewolfGameProps } from './types';
 import './styles.css';
 
 type BusyAction =
-  | 'assign' | 'night' | 'night-action' | 'advance' | 'vote-start' | 'nominate'
+  | 'remove' | 'assign' | 'night' | 'night-action' | 'advance' | 'vote-start' | 'nominate'
   | 'nomination-close' | 'confirmation-start' | 'confirm' | 'confirmation-close'
   | 'continue' | 'special-win' | 'reset' | null;
 
@@ -155,6 +156,10 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
       setBusyAction(null);
     }
   }
+
+  const handleRemovePlayer = (playerId: PlayerId): void => {
+    void runAction('remove', () => removePlayer(room.code, playerId));
+  };
 
   const handleAssign = (): void => {
     void runAction('assign', async () => {
@@ -453,7 +458,11 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
             </Button>
           ) : null}
           <h2>ผู้เล่น ({alivePlayerIds.length} มีชีวิต / {playerIds.length})</h2>
-          <PlayerList players={room.players} currentPlayerId={currentPlayerId} />
+          <PlayerList
+            currentPlayerId={currentPlayerId}
+            players={room.players}
+            {...(isHost && room.state.phase === 'lobby' ? { onRemove: handleRemovePlayer } : {})}
+          />
           <div className="werewolf-game__legend"><span>● มีชีวิต</span><span>☠ ถูกกำจัด</span><span>🔒 ไม่เปิดเผย Role</span></div>
         </aside>
       </div>

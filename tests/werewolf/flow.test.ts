@@ -1,12 +1,18 @@
+import { createElement } from 'react';
 import { beforeEach, expect, it } from 'vitest';
+import { WerewolfGame } from '../../src/games/werewolf';
 import {
+  createRoom,
+  joinRoom,
   closeWerewolfConfirmation,
   closeWerewolfNominations,
   startWerewolfConfirmation,
   startWerewolfVoting,
   submitWerewolfNomination,
 } from '../../src/shared/services/roomService';
+import type { WerewolfRoom } from '../../src/shared/types/room';
 import { asUser, fakeDb } from '../support/fakeFirebase';
+import { render } from '../support/html';
 import { playWerewolf } from '../support/werewolf';
 
 const PRESET_4 = ['Werewolves|Werewolf', 'Villagers|Seer', 'Villagers|Bodyguard', 'Villagers|Villager'];
@@ -36,6 +42,16 @@ it('plays night 1 until a morning without deaths, on every screen', async () => 
   expect(game.state()).toMatchObject({ phase: 'dayDiscussion', night: 1 });
   expect((await game.screen('a')).text).toContain('คืนนี้ไม่มีผู้ถูกกำจัด');
   await game.renderAll();
+});
+
+it('lets the Host remove players while choosing roles, but not during the night', async () => {
+  const { code } = await asUser('host', () => createRoom({ gameType: 'werewolf', hostName: 'host' }));
+  await asUser('a', () => joinRoom(code, 'a'));
+  const room = (await asUser('host', () => joinRoom(code, 'host'))) as WerewolfRoom;
+  const setup = render(createElement(WerewolfGame, { currentPlayerId: 'host', room }));
+  expect(setup.buttons.filter((label) => label === 'นำออก')).toHaveLength(1);
+  const game = await playWerewolf(PRESET_4, FOUR);
+  expect((await game.screen('host')).buttons).not.toContain('นำออก');
 });
 
 it('announces the victim when nobody protects them', async () => {

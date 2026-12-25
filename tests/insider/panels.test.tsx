@@ -114,6 +114,10 @@ describe('QuestionPanel', () => {
     expect(panel(false, false).buttons).toEqual([]);
   });
 
+  it('takes the skip button away once the round is being settled', () => {
+    expect(panel(false, true, true).buttons).toEqual([]);
+  });
+
   it('says when it waits for the Host device', () => {
     expect(panel(false, false, true).text).toContain('รอเครื่อง Host สรุปผล');
     expect(panel(true, false, true).buttons).toEqual(['เจอคำแล้ว (disabled)', 'หาไม่เจอ (disabled)']);

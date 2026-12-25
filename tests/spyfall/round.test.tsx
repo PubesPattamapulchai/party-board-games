@@ -59,6 +59,21 @@ describe('starting a round', () => {
   });
 });
 
+describe('removing someone who went home', () => {
+  const removeButtons = (room: SpyfallRoom, uid: string) =>
+    render(<SpyfallGame currentPlayerId={uid} room={room} />).buttons.filter((label) => label === 'นำออก').length;
+
+  it('is possible for the Host before a round and between rounds only', async () => {
+    const room = await lobby(['a', 'b']);
+    const { state } = createSpyfallRound(room, SPYFALL_LOCATIONS, T0, () => 0);
+    const result = { ...state, status: 'result' as const, winner: 'spy' as const, resultText: '', endedAt: T0 };
+    expect(removeButtons(room, 'host')).toBe(2);
+    expect(removeButtons({ ...room, state: result }, 'host')).toBe(2);
+    expect(removeButtons({ ...room, state }, 'host')).toBe(0);
+    expect(removeButtons({ ...room, state: result }, 'a')).toBe(0);
+  });
+});
+
 describe('a round', () => {
   it('stores the guess of a Spy who is not the Host', async () => {
     const room = await lobby(['a', 'b']);

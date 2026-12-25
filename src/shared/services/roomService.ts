@@ -417,10 +417,11 @@ export function trackPresence(roomCode: RoomCode): Unsubscribe {
   if (!uid) return () => undefined;
   const connectedReference = ref(firebaseDatabase, roomPath(roomCode, `players/${uid}/connected`));
 
+  let stopped = false;
   const goOnline = async (): Promise<void> => {
     // The server forgets this instruction once it has used it, so it is given again every time.
     await onDisconnect(connectedReference).set(false);
-    await set(connectedReference, true);
+    if (!stopped) await set(connectedReference, true);
   };
   const unsubscribe = onValue(ref(firebaseDatabase, '.info/connected'), (snapshot) => {
     // The rules refuse this for someone the Host has removed, which is fine.
@@ -428,7 +429,10 @@ export function trackPresence(roomCode: RoomCode): Unsubscribe {
   });
 
   return () => {
+    stopped = true;
     unsubscribe();
+    // Leaving the page keeps the connection open, so nobody else would mark this player offline.
+    void set(connectedReference, false).catch(() => undefined);
     void onDisconnect(connectedReference).cancel().catch(() => undefined);
   };
 }

@@ -62,7 +62,7 @@ export function QuestionPanel({
         </>
       ) : null}
       {awaitingHost ? <AwaitingHost /> : null}
-      {isHost ? (
+      {isHost && !awaitingHost ? (
         <div className="insider-game__host-tools">
           <Button loading={busy} onClick={onSkip} variant="ghost">ข้ามรอบนี้</Button>
           <small>ใช้เมื่อ Master ไม่อยู่ ทุกคนได้ 0 แต้ม</small>

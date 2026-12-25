@@ -285,6 +285,8 @@ export async function skipInsiderRoundNow(roomCode: RoomCode, roundId: RoomId): 
   const skipped =
     state.status === 'questioning' &&
     state.roundId === roundId &&
+    // The Host must not cancel a round after the word was found.
+    view.room.insiderSignals?.[roundId] !== true &&
     (await transition(view.code, roundId, (current) =>
       current.status === 'questioning'
         ? skipInsiderRound(current, evidenceFor(view, current), now)

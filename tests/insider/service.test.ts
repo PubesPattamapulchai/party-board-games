@@ -264,6 +264,13 @@ describe('skipping a round', () => {
     expect(stateOf(code)).toMatchObject({ status: 'roundResult', outcome: 'round-skipped' });
   });
 
+  it('is not possible once the Master said the word was found, even before the Host settles', async () => {
+    const { code, roundId } = await seedRound('a', 'b');
+    await asUser('a', () => submitInsiderSignal(code, roundId, true));
+    await expect(asHost(() => skipInsiderRoundNow(code, roundId))).rejects.toThrow('ข้ามได้เฉพาะช่วงถาม');
+    expect(stateOf(code).status).toBe('questioning');
+  });
+
   it('is not possible once the word was found', async () => {
     const { code, roundId } = await seedRound('a', 'b');
     await asUser('a', () => submitInsiderSignal(code, roundId, true));

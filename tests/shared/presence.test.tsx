@@ -44,6 +44,34 @@ describe('presence', () => {
     expect(player(code, 'a')).toMatchObject({ connected: false });
   });
 
+  it('shows a player as offline once they leave the room page, even before the browser closes', async () => {
+    const { code } = await lobby();
+    const stop = await track(code, 'a');
+    await settled();
+    stop();
+    await settled();
+    expect(player(code, 'a')).toMatchObject({ name: 'a', connected: false });
+  });
+
+  it('stays offline when the page closes while still connecting', async () => {
+    const { code } = await lobby();
+    const stop = await track(code, 'a');
+    stop();
+    await settled();
+    expect(player(code, 'a')).toMatchObject({ connected: false });
+  });
+
+  it('stays online when the page is only drawn again', async () => {
+    const { code } = await lobby();
+    const stop = await track(code, 'a');
+    stop();
+    await track(code, 'a');
+    await settled();
+    expect(player(code, 'a')).toMatchObject({ connected: true });
+    fakeDb.dropConnection('a');
+    expect(player(code, 'a')).toMatchObject({ connected: false });
+  });
+
   it('does not bring back a removed player when their connection drops or returns', async () => {
     const { code } = await lobby();
     await track(code, 'b');
