@@ -1,5 +1,10 @@
 {
   "database": {
     "rules": "firebase.rules.json"
+  },
+  "emulators": {
+    "singleProjectMode": true,
+    "database": { "port": 9000 },
+    "ui": { "enabled": false }
   }
 }

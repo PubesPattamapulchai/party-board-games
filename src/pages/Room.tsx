@@ -156,6 +156,8 @@ export function Room({ navigate, roomCode }: RoomProps) {
   }
 
   const inLobby = room.state.status === 'lobby';
+  // A Host who refreshed during a game still returns to the setup screen for the next one.
+  if (!inLobby && !showGameSetup && room.hostUid === currentPlayerId) setShowGameSetup(true);
   if (inLobby && !showGameSetup) {
     return <Lobby currentPlayerId={currentPlayerId} onLeave={() => { navigate('/'); }} onStart={() => { setShowGameSetup(true); }} room={room} />;
   }

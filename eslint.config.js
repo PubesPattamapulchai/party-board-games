@@ -29,4 +29,5 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  { files: ['tests/**/*.mjs'], ...tseslint.configs.disableTypeChecked },
 );

@@ -30,8 +30,11 @@ function createInMemoryHarness(): RulesHarness {
   };
 }
 
-export function createRulesHarness(): Promise<RulesHarness> {
-  return Promise.resolve(createInMemoryHarness());
+/** "vitest --mode emulator" runs the same tests against the real rules engine. */
+export async function createRulesHarness(): Promise<RulesHarness> {
+  if (import.meta.env.MODE !== 'emulator') return createInMemoryHarness();
+  const { createEmulatorHarness } = await import('./emulatorHarness');
+  return createEmulatorHarness();
 }
 
 export async function expectAllowed(action: Promise<unknown>): Promise<void> {
