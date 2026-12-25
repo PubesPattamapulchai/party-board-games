@@ -57,6 +57,18 @@ npm run build
 npm run preview
 ```
 
+## ทดสอบ
+
+| คำสั่ง | ทดสอบอะไร |
+|---|---|
+| `npm test` | กติกา, service, หน้าจอ และ rules กับฐานข้อมูลจำลองในหน่วยความจำ |
+| `npm run test:e2e` | เล่นทั้งสามเกมใน Microsoft Edge หลายหน้าต่าง โดยไม่แตะ Firebase จริง |
+| `npm run test:rules` | rules ชุดเดียวกันกับ Firebase emulator ต้องมี JDK 25 ขึ้นไป |
+
+GitHub Actions รัน lint, typecheck, เทส และ emulator ทุกครั้งที่ push branch อื่นนอกจาก `main` และรัน lint, typecheck กับเทสอีกครั้งก่อน deploy
+
+เมื่อแก้ `firebase.rules.json` ต้องนำไปใส่ใน Firebase เอง ดูขั้นตอนใน [docs/DEPLOY_RULES.md](docs/DEPLOY_RULES.md)
+
 เมื่อ deploy ต้องตั้งค่า hosting ให้ fallback path ที่ไม่พบกลับมาที่ `index.html` เพื่อให้ `/room/:roomCode` เปิดตรงหรือ refresh ได้
 
 ## โครงสร้างโปรเจกต์

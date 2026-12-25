@@ -3,7 +3,6 @@ export * from './games/spyfall';
 export * from './games/insider';
 export * from './games/werewolf';
 export * from './shared/components';
-export * from './shared/hooks/usePlayers';
 export * from './shared/hooks/useRoom';
 export * from './shared/hooks/useTimer';
 export * from './shared/services/insiderService';
