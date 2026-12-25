@@ -10,7 +10,7 @@ export interface LobbyProps {
 
 const GAME_META = {
   spyfall: { icon: '🕵️', label: 'Spyfall', message: 'รออย่างน้อย 3 คน แล้ว Host ตั้งเวลาและเริ่มรอบ' },
-  insider: { icon: '🎭', label: 'Insider', message: 'รองรับ 3–6 คน แล้ว Host เตรียมคลังคำลับ' },
+  insider: { icon: '🎭', label: 'Insider', message: 'ต้องมี 4 คนขึ้นไป แล้ว Host เลือกจำนวนวนและเริ่มแมตช์' },
   werewolf: { icon: '🌙', label: 'Werewolf', message: 'รอผู้เล่นให้ครบ แล้ว Host จัดลำดับ Role' },
 } as const;
 

@@ -14,14 +14,6 @@ import {
 import type {
   GameRoom,
   GameType,
-  InsiderLobbyState,
-  InsiderPrivateState,
-  InsiderResultState,
-  InsiderRevealState,
-  InsiderRoom,
-  InsiderState,
-  InsiderVote,
-  InsiderVotingState,
   Player,
   PlayerId,
   RoomCode,
@@ -58,6 +50,7 @@ import {
 } from '../../games/werewolf/logic';
 import { secureRandom } from '../utils/random';
 import { generateRoomCode } from '../utils/roomCode';
+import { parseInsiderRoom, readInsiderRoomForPlayer, subscribeInsiderRoom } from './insiderService';
 import {
   ensureAnonymousUser,
   HOST_ONLY_MESSAGE,
@@ -68,13 +61,11 @@ import {
   ROOM_NOT_FOUND_MESSAGE,
   roomPath,
 } from './roomCore';
-import { getServerNow } from './serverClockService';
 
 const MAX_ROOM_CODE_ATTEMPTS = 24;
 const DEFAULT_SPYFALL_DURATION_SECONDS = 8 * 60;
 
 type ActiveSpyfallState = Exclude<SpyfallState, { status: 'lobby' }>;
-type ActiveInsiderState = Exclude<InsiderState, InsiderLobbyState>;
 
 export type CreateRoomOptions =
   | {
@@ -91,20 +82,12 @@ export type CreateRoomOptions =
       hostName: string;
     };
 
-export type StartGameOptions =
-  | {
-      gameType: 'spyfall';
-      state: ActiveSpyfallState;
-      privateState: Record<PlayerId, SpyfallPrivateState>;
-      hostSecret: SpyfallHostSecret;
-    }
-  | {
-      gameType: 'insider';
-      state: ActiveInsiderState;
-      privateState: Record<PlayerId, InsiderPrivateState>;
-    };
-
-export type EndGameState = SpyfallResultState | InsiderLobbyState;
+export interface StartGameOptions {
+  gameType: 'spyfall';
+  state: ActiveSpyfallState;
+  privateState: Record<PlayerId, SpyfallPrivateState>;
+  hostSecret: SpyfallHostSecret;
+}
 
 export type RoomSubscriber = (room: GameRoom | null) => void;
 export type RoomSubscriptionErrorHandler = (error: Error) => void;
@@ -143,7 +126,7 @@ function parseRoom(roomCode: RoomCode, value: unknown): GameRoom {
     case 'spyfall':
       return candidate as SpyfallRoom;
     case 'insider':
-      return candidate as InsiderRoom;
+      return parseInsiderRoom(roomCode, value);
     case 'werewolf':
       return candidate as WerewolfRoom;
   }
@@ -268,48 +251,6 @@ async function readSpyfallRoomForPlayer(
   return room;
 }
 
-async function readInsiderRoomForPlayer(
-  roomCode: RoomCode,
-  playerId: PlayerId,
-): Promise<InsiderRoom | null> {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const [gameTypeSnapshot, hostSnapshot, createdSnapshot, playersSnapshot, stateSnapshot, privateSnapshot, receiptsSnapshot] =
-    await Promise.all([
-      get(ref(firebaseDatabase, roomPath(code, 'gameType'))),
-      get(ref(firebaseDatabase, roomPath(code, 'hostUid'))),
-      get(ref(firebaseDatabase, roomPath(code, 'createdAt'))),
-      get(ref(firebaseDatabase, roomPath(code, 'players'))),
-      get(ref(firebaseDatabase, roomPath(code, 'state'))),
-      get(ref(firebaseDatabase, roomPath(code, `private/${playerId}`))),
-      get(ref(firebaseDatabase, roomPath(code, 'insiderVoteReceipts'))),
-    ]);
-
-  if (!hostSnapshot.exists()) {
-    return null;
-  }
-
-  const ownPrivate: unknown = privateSnapshot.val();
-  const receipts: unknown = receiptsSnapshot.val();
-  const value: Record<string, unknown> = {
-    gameType: gameTypeSnapshot.val(),
-    hostUid: hostSnapshot.val(),
-    createdAt: createdSnapshot.val(),
-    players: playersSnapshot.val(),
-    state: stateSnapshot.val(),
-    private: isRecord(ownPrivate) ? { [playerId]: ownPrivate } : {},
-  };
-
-  if (isRecord(receipts)) {
-    value.insiderVoteReceipts = receipts;
-  }
-
-  const room = parseRoom(code, value);
-  if (room.gameType !== 'insider') {
-    throw new Error(`Room ${code} is not an Insider room`);
-  }
-  return room;
-}
-
 async function readWerewolfRoomForPlayer(
   roomCode: RoomCode,
   playerId: PlayerId,
@@ -426,7 +367,9 @@ export async function joinRoom(roomCode: RoomCode, playerName: string): Promise<
   const rosterIsLocked = room.state.status !== 'lobby' && room.state.status !== 'result';
 
   if (!currentPlayer && rosterIsLocked) {
-    throw new Error('New players cannot join after the game has started');
+    throw new Error(
+      'เกมเริ่มไปแล้ว ถ้าคุณเล่นอยู่ในเกมนี้ ให้เปิดด้วยเบราว์เซอร์เดิมที่ใช้เข้าห้อง ถ้ายังไม่ได้เล่น รอเกมหน้า',
+    );
   }
 
   const basePlayer: Player = {
@@ -482,6 +425,13 @@ export async function leaveRoom(roomCode: RoomCode, playerId?: PlayerId): Promis
   await set(connectedReference, false);
 }
 
+/** Stops the server from writing connected = false for a player who is no longer in the room. */
+export async function cancelPresence(roomCode: RoomCode): Promise<void> {
+  const code = normalizeAndValidateRoomCode(roomCode);
+  const user = await ensureAnonymousUser();
+  await onDisconnect(ref(firebaseDatabase, roomPath(code, `players/${user.uid}/connected`))).cancel();
+}
+
 /** Works for every game, but only while nobody is playing. */
 export async function removePlayer(roomCode: RoomCode, playerId: PlayerId): Promise<void> {
   const code = normalizeAndValidateRoomCode(roomCode);
@@ -511,40 +461,16 @@ export async function startGame(
   const updates: Record<string, unknown> = {
     state: options.state,
     private: options.privateState,
+    hostSecret: options.hostSecret,
+    spyVotes: null,
+    spyGuess: null,
   };
 
   for (const playerId of Object.keys(room.players)) {
     updates[`players/${playerId}/assigned`] = true;
   }
 
-  if (options.gameType === 'spyfall') {
-    updates.hostSecret = options.hostSecret;
-    updates.spyVotes = null;
-    updates.spyGuess = null;
-  }
-
-
-  if (options.gameType === 'insider') {
-    updates.insiderVotes = null;
-    updates.insiderVoteReceipts = null;
-  }
-
   await update(ref(firebaseDatabase, roomPath(code)), updates);
-}
-
-export async function endGame(roomCode: RoomCode, state: EndGameState): Promise<void> {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const room = await requireHost(code);
-
-  const validEndState =
-    (room.gameType === 'spyfall' && state.status === 'result') ||
-    (room.gameType === 'insider' && state.status === 'lobby');
-
-  if (!validEndState) {
-    throw new Error(`End state does not match room game type: ${room.gameType}`);
-  }
-
-  await update(ref(firebaseDatabase, roomPath(code)), { state });
 }
 
 export async function beginSpyfallAccusation(
@@ -713,191 +639,6 @@ function assertClientTimestamp(value: number, label: string): void {
   if (!Number.isFinite(value) || value < 0) {
     throw new RangeError(`${label} must be a non-negative finite server timestamp`);
   }
-}
-
-export async function revealInsiderWord(
-  roomCode: RoomCode,
-  roundId: string,
-  state: InsiderRevealState,
-): Promise<void> {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const user = await ensureAnonymousUser();
-  const room = await readRoomForPlayer(code, user.uid);
-
-  if (!room || room.gameType !== 'insider') {
-    throw new Error('Insider room does not exist');
-  }
-  if (room.state.status !== 'questioning' || room.state.roundId !== roundId) {
-    throw new Error('The Insider questioning phase is no longer active');
-  }
-
-  const privateState = room.private[user.uid];
-  if (
-    privateState?.role !== 'MASTER' ||
-    privateState.roundId !== roundId ||
-    privateState.secretWord !== state.secretWord
-  ) {
-    throw new Error('Only the active Master can reveal the secret word');
-  }
-  if (state.roundId !== roundId) {
-    throw new Error('Reveal state does not match the active round');
-  }
-
-  assertClientTimestamp(state.revealedAt, 'Reveal time');
-  await update(ref(firebaseDatabase, roomPath(code)), { state });
-}
-
-export async function beginInsiderVoting(
-  roomCode: RoomCode,
-  state: InsiderVotingState,
-): Promise<void> {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const room = await requireHost(code);
-
-  if (room.gameType !== 'insider' || room.state.status !== 'reveal') {
-    throw new Error('Insider voting can only begin after the reveal');
-  }
-  if (room.state.roundId !== state.roundId || room.state.secretWord !== state.secretWord) {
-    throw new Error('The Insider round changed before voting began');
-  }
-
-  assertClientTimestamp(state.startedAt, 'Vote start time');
-  assertClientTimestamp(state.endsAt, 'Vote end time');
-  await update(ref(firebaseDatabase, roomPath(code)), {
-    state,
-    insiderVotes: null,
-    insiderVoteReceipts: null,
-  });
-}
-
-export async function submitInsiderVote(
-  roomCode: RoomCode,
-  voteId: string,
-  suspectUid: PlayerId,
-  submittedAt: number,
-): Promise<void> {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const user = await ensureAnonymousUser();
-  const room = await readRoomForPlayer(code, user.uid);
-
-  if (!room || room.gameType !== 'insider') {
-    throw new Error('Insider room does not exist');
-  }
-  if (room.state.status !== 'voting' || room.state.voteId !== voteId) {
-    throw new Error('The Insider vote is no longer active');
-  }
-  if (!room.players[suspectUid]) {
-    throw new Error('The selected suspect is not in this room');
-  }
-  const privateState = room.private[user.uid];
-  if (
-    !room.state.playerIds.includes(user.uid) ||
-    !room.state.playerIds.includes(suspectUid) ||
-    !privateState ||
-    privateState.roundId !== room.state.roundId
-  ) {
-    throw new Error('Only assigned players can vote for an active-round player');
-  }
-
-  assertClientTimestamp(submittedAt, 'Vote time');
-  const vote: InsiderVote = { suspectUid, submittedAt };
-  const transaction = await runTransaction(
-    ref(firebaseDatabase, roomPath(code, `insiderVotes/${voteId}/${user.uid}`)),
-    (currentValue: unknown) => (currentValue === null ? vote : undefined),
-    { applyLocally: false },
-  );
-
-  if (!transaction.committed) {
-    throw new Error('The vote for this round is already locked');
-  }
-
-  await update(ref(firebaseDatabase, roomPath(code)), {
-    [`insiderVoteReceipts/${voteId}/${user.uid}`]: true,
-    [`private/${user.uid}/voteLocks/${voteId}`]: true,
-  });
-}
-
-function parseInsiderRoundVotes(value: unknown): Record<PlayerId, InsiderVote> {
-  if (value === null || value === undefined) {
-    return {};
-  }
-  if (!isRecord(value)) {
-    throw new Error('Insider vote payload is invalid');
-  }
-
-  const votes: Record<PlayerId, InsiderVote> = {};
-  for (const [playerId, candidate] of Object.entries(value)) {
-    if (
-      !isRecord(candidate) ||
-      typeof candidate.suspectUid !== 'string' ||
-      typeof candidate.submittedAt !== 'number'
-    ) {
-      throw new Error(`Insider vote from ${playerId} is invalid`);
-    }
-    votes[playerId] = {
-      suspectUid: candidate.suspectUid,
-      submittedAt: candidate.submittedAt,
-    };
-  }
-  return votes;
-}
-
-export async function getInsiderVotesForResolution(
-  roomCode: RoomCode,
-  voteId: string,
-): Promise<Record<PlayerId, InsiderVote>> {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const user = await ensureAnonymousUser();
-  const room = await readRoomForPlayer(code, user.uid);
-
-  if (!room || room.gameType !== 'insider' || room.state.status !== 'voting') {
-    throw new Error('Insider voting is not active');
-  }
-  const privateState = room.private[user.uid];
-  if (
-    privateState?.role !== 'INSIDER' ||
-    privateState.roundId !== room.state.roundId ||
-    room.state.voteId !== voteId
-  ) {
-    throw new Error('Only the active Insider can resolve the vote');
-  }
-
-  const snapshot = await get(ref(firebaseDatabase, roomPath(code, `insiderVotes/${voteId}`)));
-  return parseInsiderRoundVotes(snapshot.val());
-}
-
-export async function finishInsiderRound(
-  roomCode: RoomCode,
-  state: InsiderResultState,
-): Promise<void> {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const user = await ensureAnonymousUser();
-  const room = await readRoomForPlayer(code, user.uid);
-
-  if (!room || room.gameType !== 'insider' || room.state.status !== 'voting') {
-    throw new Error('Insider voting is not active');
-  }
-  const privateState = room.private[user.uid];
-  if (
-    privateState?.role !== 'INSIDER' ||
-    privateState.roundId !== state.roundId ||
-    state.insiderUid !== user.uid ||
-    state.voteId !== room.state.voteId
-  ) {
-    throw new Error('Only the active Insider can publish the result');
-  }
-
-  const receiptIds = Object.keys(room.insiderVoteReceipts?.[room.state.voteId] ?? {});
-  const allVotesSubmitted = room.state.playerIds.every((playerId) =>
-    receiptIds.includes(playerId),
-  );
-  const serverNow = await getServerNow();
-  if (!allVotesSubmitted && serverNow < room.state.endsAt) {
-    throw new Error('The Insider vote cannot close before all ballots arrive or time expires');
-  }
-
-  assertClientTimestamp(state.endedAt, 'Result time');
-  await update(ref(firebaseDatabase, roomPath(code)), { state });
 }
 
 function createWerewolfId(prefix: string, now: number): string {
@@ -1460,96 +1201,6 @@ export function subscribeSpyfallRoom(
     listen('privateState', `private/${currentPlayerId}`), listen('spyGuess', 'spyGuess'),
   ];
   return () => { unsubscribers.forEach((unsubscribe) => { unsubscribe(); }); hostUnsubscribers.forEach((unsubscribe) => { unsubscribe(); }); };
-}
-
-type InsiderSnapshotKey =
-  | 'gameType'
-  | 'hostUid'
-  | 'createdAt'
-  | 'players'
-  | 'state'
-  | 'privateState'
-  | 'insiderVoteReceipts';
-
-const REQUIRED_INSIDER_SNAPSHOTS: readonly InsiderSnapshotKey[] = [
-  'gameType',
-  'hostUid',
-  'createdAt',
-  'players',
-  'state',
-  'privateState',
-  'insiderVoteReceipts',
-];
-
-export function subscribeInsiderRoom(
-  roomCode: RoomCode,
-  currentPlayerId: PlayerId,
-  onRoom: (room: InsiderRoom | null) => void,
-  onError?: RoomSubscriptionErrorHandler,
-): Unsubscribe {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const values: Partial<Record<InsiderSnapshotKey, unknown>> = {};
-  const initialized = new Set<InsiderSnapshotKey>();
-
-  const emitRoom = (): void => {
-    if (!REQUIRED_INSIDER_SNAPSHOTS.every((key) => initialized.has(key))) {
-      return;
-    }
-    if (values.hostUid === null || values.hostUid === undefined) {
-      onRoom(null);
-      return;
-    }
-
-    try {
-      const ownPrivate = values.privateState;
-      const candidate: Record<string, unknown> = {
-        gameType: values.gameType,
-        hostUid: values.hostUid,
-        createdAt: values.createdAt,
-        players: values.players,
-        state: values.state,
-        private: isRecord(ownPrivate) ? { [currentPlayerId]: ownPrivate } : {},
-      };
-      if (isRecord(values.insiderVoteReceipts)) {
-        candidate.insiderVoteReceipts = values.insiderVoteReceipts;
-      }
-
-      const room = parseRoom(code, candidate);
-      if (room.gameType !== 'insider') {
-        throw new Error(`Room ${code} is not an Insider room`);
-      }
-      onRoom(room);
-    } catch (error: unknown) {
-      onError?.(error instanceof Error ? error : new Error('Unable to parse Insider room'));
-    }
-  };
-
-  const listen = (key: InsiderSnapshotKey, childPath: string): Unsubscribe =>
-    onValue(
-      ref(firebaseDatabase, roomPath(code, childPath)),
-      (snapshot) => {
-        values[key] = snapshot.val();
-        initialized.add(key);
-        emitRoom();
-      },
-      (error) => onError?.(error),
-    );
-
-  const unsubscribers = [
-    listen('gameType', 'gameType'),
-    listen('hostUid', 'hostUid'),
-    listen('createdAt', 'createdAt'),
-    listen('players', 'players'),
-    listen('state', 'state'),
-    listen('privateState', `private/${currentPlayerId}`),
-    listen('insiderVoteReceipts', 'insiderVoteReceipts'),
-  ];
-
-  return () => {
-    for (const unsubscribe of unsubscribers) {
-      unsubscribe();
-    }
-  };
 }
 
 type WerewolfSnapshotKey =

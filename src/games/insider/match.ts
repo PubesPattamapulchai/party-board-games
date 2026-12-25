@@ -15,7 +15,7 @@ import type { PlayerId, RoomId } from '../../shared/types/room';
 import { shuffle, type RandomSource } from '../../shared/utils/shuffle';
 import {
   INSIDER_LOOP_LIMITS,
-  INSIDER_MATCH_MINIMUM_PLAYERS,
+  INSIDER_MINIMUM_PLAYERS,
   INSIDER_QUESTION_DURATION_SECONDS,
   INSIDER_SETTLE_GRACE_MS,
   INSIDER_VOTE_DURATION_SECONDS,
@@ -58,8 +58,8 @@ export function createInsiderMatch(
   now: number,
   random: RandomSource,
 ): { match: InsiderMatch; words: string[] } {
-  if (playerIds.length < INSIDER_MATCH_MINIMUM_PLAYERS) {
-    throw new RangeError(`ต้องมีผู้เล่นอย่างน้อย ${String(INSIDER_MATCH_MINIMUM_PLAYERS)} คน`);
+  if (playerIds.length < INSIDER_MINIMUM_PLAYERS) {
+    throw new RangeError(`ต้องมีผู้เล่นอย่างน้อย ${String(INSIDER_MINIMUM_PLAYERS)} คน`);
   }
   if (new Set(playerIds).size !== playerIds.length) {
     throw new Error('รายชื่อผู้เล่นซ้ำกัน');

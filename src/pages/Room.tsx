@@ -3,9 +3,10 @@ import type { Navigate } from '../App';
 import { firebaseAuth } from '../lib/firebase';
 import { Button } from '../shared/components';
 import { useRoom } from '../shared/hooks/useRoom';
-import { joinRoom } from '../shared/services/roomService';
+import { cancelPresence, joinRoom } from '../shared/services/roomService';
 import { isInsiderRoom, isSpyfallRoom, isWerewolfRoom, type GameRoom, type PlayerId } from '../shared/types/room';
 import { Lobby } from './Lobby';
+import { RemovedNotice } from './RemovedNotice';
 
 const SpyfallGame = lazy(async () => {
   const game = await import('../games/spyfall');
@@ -64,6 +65,14 @@ export function Room({ navigate, roomCode }: RoomProps) {
   const [showGameSetup, setShowGameSetup] = useState(false);
   const hasRoomSession = window.sessionStorage.getItem(roomSessionKey(normalizedCode)) === 'joined';
   const { room, loading, error } = useRoom(ready ? normalizedCode : null);
+  const currentPlayerId = firebaseAuth.currentUser?.uid;
+  const wasRemoved = Boolean(room && currentPlayerId && !room.players[currentPlayerId]);
+
+  useEffect(() => {
+    if (!wasRemoved) return;
+    window.sessionStorage.removeItem(roomSessionKey(normalizedCode));
+    void cancelPresence(normalizedCode).catch(() => undefined);
+  }, [normalizedCode, wasRemoved]);
 
   useEffect(() => {
     if (!hasRoomSession || !playerName.trim()) return;
@@ -125,7 +134,7 @@ export function Room({ navigate, roomCode }: RoomProps) {
     );
   }
 
-  if (loading || !firebaseAuth.currentUser) {
+  if (loading || !currentPlayerId) {
     return <main className="shell shell--centered"><div className="route-loader"><span />กำลังเชื่อมต่อห้อง…</div></main>;
   }
 
@@ -142,7 +151,10 @@ export function Room({ navigate, roomCode }: RoomProps) {
     );
   }
 
-  const currentPlayerId = firebaseAuth.currentUser.uid;
+  if (wasRemoved) {
+    return <RemovedNotice onHome={() => { navigate('/'); }} onRejoin={() => { setReady(false); }} />;
+  }
+
   const inLobby = room.state.status === 'lobby';
   if (inLobby && !showGameSetup) {
     return <Lobby currentPlayerId={currentPlayerId} onLeave={() => { navigate('/'); }} onStart={() => { setShowGameSetup(true); }} room={room} />;

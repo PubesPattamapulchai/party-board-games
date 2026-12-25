@@ -1,3 +1,7 @@
+import type { InsiderPrivateState, InsiderRoom, InsiderState } from './insider';
+
+export * from './insider';
+
 export type PlayerId = string;
 export type RoomId = string;
 export type RoomCode = string;
@@ -11,6 +15,7 @@ export type RoomStatus =
   | 'accusation'
   | 'questioning'
   | 'reveal'
+  | 'roundResult'
   | 'result'
   | 'ready'
   | 'assigned'
@@ -121,99 +126,6 @@ export interface SpyfallGuess {
   roundId: RoomId;
   submittedAt: Timestamp;
 }
-
-export interface InsiderLobbyState {
-  status: 'lobby';
-  roundNumber: number;
-}
-
-interface InsiderRoundFields {
-  roundId: RoomId;
-  roundNumber: number;
-  assignedAt: Timestamp;
-  playerIds: PlayerId[];
-}
-
-export interface InsiderQuestioningState extends InsiderRoundFields {
-  status: 'questioning';
-  durationSeconds: number;
-  startedAt: Timestamp;
-  endsAt: Timestamp;
-}
-
-export interface InsiderRevealState extends InsiderRoundFields {
-  status: 'reveal';
-  secretWord: string;
-  secretFound: boolean;
-  revealedAt: Timestamp;
-}
-
-export interface InsiderVotingState extends InsiderRoundFields {
-  status: 'voting';
-  secretWord: string;
-  secretFound: boolean;
-  revealedAt: Timestamp;
-  voteId: RoomId;
-  durationSeconds: number;
-  startedAt: Timestamp;
-  endsAt: Timestamp;
-}
-
-export type InsiderWinner = 'insider' | 'commons';
-
-export type InsiderResultReason =
-  | 'word-not-found'
-  | 'insider-identified'
-  | 'insider-escaped'
-  | 'vote-tied';
-
-export interface InsiderResultState extends InsiderRoundFields {
-  status: 'result';
-  secretWord: string;
-  secretFound: boolean;
-  revealedAt: Timestamp;
-  voteId: RoomId;
-  winner: InsiderWinner;
-  reason: InsiderResultReason;
-  insiderUid: PlayerId;
-  suspectedUid?: PlayerId;
-  tiedCandidateIds: PlayerId[];
-  voteSummary: Record<PlayerId, number>;
-  endedAt: Timestamp;
-}
-
-export type InsiderState =
-  | InsiderLobbyState
-  | InsiderQuestioningState
-  | InsiderRevealState
-  | InsiderVotingState
-  | InsiderResultState;
-
-export type InsiderRole = 'MASTER' | 'INSIDER' | 'CITIZEN';
-
-interface InsiderPrivateBase {
-  roleTh: string;
-  roundId: RoomId;
-  roundNumber: number;
-  voteLocks?: Record<RoomId, true>;
-}
-
-export type InsiderPrivateState =
-  | (InsiderPrivateBase & {
-      role: 'MASTER' | 'INSIDER';
-      secretWord: string;
-    })
-  | (InsiderPrivateBase & {
-      role: 'CITIZEN';
-      secretWord: null;
-    });
-
-export interface InsiderVote {
-  suspectUid: PlayerId;
-  submittedAt: Timestamp;
-}
-
-export type InsiderVotes = Record<RoomId, Record<PlayerId, InsiderVote>>;
 
 interface WerewolfPlayerBase extends Player {
   revealed: boolean;
@@ -680,14 +592,6 @@ export interface SpyfallRoom extends Room {
   hostSecret?: SpyfallHostSecret;
   spyVotes?: SpyfallVotes;
   spyGuess?: SpyfallGuess;
-}
-
-export interface InsiderRoom extends Room {
-  gameType: 'insider';
-  state: InsiderState;
-  private: Record<PlayerId, InsiderPrivateState>;
-  insiderVotes?: InsiderVotes;
-  insiderVoteReceipts?: VoteReceipts;
 }
 
 export interface WerewolfRoom extends Room {

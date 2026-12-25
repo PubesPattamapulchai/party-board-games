@@ -6,6 +6,7 @@ export * from './shared/components';
 export * from './shared/hooks/usePlayers';
 export * from './shared/hooks/useRoom';
 export * from './shared/hooks/useTimer';
+export * from './shared/services/insiderService';
 export * from './shared/services/roomService';
 export * from './shared/services/serverClockService';
 export * from './shared/types/room';

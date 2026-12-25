@@ -24,7 +24,7 @@ Room
 - `private/{uid}` ยังคงแยกตามผู้เล่น แต่ payload ถูกจำกัดด้วย game-specific type
 - map ทุกชนิดใช้ Firebase key เป็น key ของ `Record` จึงไม่เพิ่ม `uid` ซ้ำใน value
 - timestamp ที่ legacy เขียนด้วย `Date.now()` ใช้ type `Timestamp` ซึ่งเป็น millisecond Unix timestamp (`number`)
-- ค่า `null` ที่ RTDB ใช้เพื่อลบ node แปลงเป็น field ที่ไม่มี (`undefined`) ยกเว้น `InsiderPrivateState.secretWord` และ `SpyfallPrivateState.location` ซึ่ง `null` มีความหมายเชิงเกม
+- ค่า `null` ที่ RTDB ใช้เพื่อลบ node แปลงเป็น field ที่ไม่มี (`undefined`) ยกเว้น `SpyfallPrivateState.location` ซึ่ง `null` มีความหมายเชิงเกม
 
 ## Common room fields
 
@@ -105,30 +105,30 @@ Room
 
 `spyVotes` และ `spyGuess` เป็น optional เพราะ legacy ลบ node ด้วย `null` ก่อนเริ่มรอบหรือ accusation ใหม่
 
-## Insider mapping
+## Insider
 
-### Public state
+Insider เล่นเป็นแมตช์และไม่ได้ใช้โครงสร้างเดิมแล้ว type ทั้งหมดอยู่ใน `src/shared/types/insider.ts` กติกาอยู่ใน `src/games/insider/match.ts` และการอ่านเขียนอยู่ใน `src/shared/services/insiderService.ts`
 
-| Field เดิม | Field ใหม่ | State ที่ใช้ |
-|---|---|---|
-| `public.status` | `state.status` | `lobby` หรือ `ready` |
-| `public.roundNumber` | `state.roundNumber` | ทุก state |
-| `public.roundId` | `state.roundId` | `ready` |
-| `public.assignedAt` | `state.assignedAt` | `ready` |
-| `public.createdAt` | `room.createdAt` | ย้ายออกจาก public |
-| `public.gameType = "insider-lite"` | `room.gameType = "insider"` | normalize legacy literal |
+### ลำดับของ `state.status`
 
-### Private state
+`lobby` → `questioning` → `reveal` → `voting` → `roundResult` → รอบถัดไปหรือ `result` → `lobby`
 
-| Field เดิม | Field ใหม่ | Type/เงื่อนไข |
-|---|---|---|
-| `private/{uid}/role` | `private[uid].role` | `MASTER`, `INSIDER` หรือ `CITIZEN`; เป็น discriminant |
-| `private/{uid}/roleTh` | `private[uid].roleTh` | ชื่อบทบาทภาษาไทย |
-| `private/{uid}/secretWord` | `private[uid].secretWord` | `string` สำหรับ Master/Insider; `null` สำหรับ Citizen |
-| `private/{uid}/roundId` | `private[uid].roundId` | คงค่าเดิม |
-| `private/{uid}/roundNumber` | `private[uid].roundNumber` | คงค่าเดิม |
+ถ้าหาคำไม่เจอหรือ Host ข้ามรอบ จะไปจาก `questioning` ถึง `roundResult` เลย
 
-Word deck ไม่มี field ใหม่ใน `Room` เพราะ legacy ไม่เขียนลง Firebase และเก็บ frozen deck ใน `sessionStorage` ของ Host เท่านั้น หากเพิ่ม persistence ภายหลังต้องออกแบบ host-only storage และ Security Rules เป็นงานแยก
+### Path ในห้อง
+
+| Path | ข้อมูล | อ่านได้ | เขียนได้ |
+|---|---|---|---|
+| `state` | สถานะรอบ, `match.masterOrder`, `match.scores` และผลของรอบ | ทุกคน | Host |
+| `private/{uid}` | `role`, `roundId` และ `secretWord` เฉพาะ Master กับ Insider | เจ้าของ, Host | Host |
+| `hostSecret` | คำลับทั้งแมตช์ และ Insider ของรอบ | Host | Host |
+| `insiderSignals/{roundId}` | `true` เมื่อเจอคำ `false` เมื่อหาไม่เจอ | ทุกคน | Master ของรอบ ครั้งเดียวก่อนหมดเวลา |
+| `insiderVotes/{voteId}/{uid}` | uid ของคนที่ถูกโหวต | Host | เจ้าของโหวต ครั้งเดียวก่อนหมดเวลา |
+| `insiderVoteReceipts/{voteId}/{uid}` | `true` เมื่อโหวตแล้ว | ทุกคน | เจ้าของโหวต |
+
+- เครื่อง Host ตัดสินรอบด้วย transaction ที่ `state` ก้อนเดียว ผลรอบกับแต้มรวมจึงเปลี่ยนพร้อมกันและนับซ้ำไม่ได้
+- `match.scores` มีครบทุกคนรวมคนที่ได้ 0 และ rules ใช้เป็นรายชื่อผู้เล่นในแมตช์ ห้ามเก็บแต้มใต้ `players/{uid}` เพราะเจ้าของแก้เองได้
+- Host มีสิทธิ์อ่านและเขียนทั้งห้อง โหมดนี้จึงต้องเชื่อใจ Host
 
 ## Werewolf mapping
 

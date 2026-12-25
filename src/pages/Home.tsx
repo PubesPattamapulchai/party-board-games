@@ -28,7 +28,7 @@ const GAMES: readonly GameCard[] = [
     title: 'Insider',
     eyebrow: 'HIDDEN KNOWLEDGE',
     description: 'ช่วยกันเดาคำลับ แล้วตามหาคนที่รู้คำตอบมาตั้งแต่ต้น',
-    players: '3–6 คน · ประมาณ 8 นาที',
+    players: '4+ คน · เลือกจำนวนรอบได้',
     icon: '🎭',
   },
   {

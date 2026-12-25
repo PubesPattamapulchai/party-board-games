@@ -2,7 +2,7 @@ import { Button, PlayerList } from '../../shared/components';
 import type { Player, PlayerId } from '../../shared/types/room';
 import {
   INSIDER_LOOP_LIMITS,
-  INSIDER_MATCH_MINIMUM_PLAYERS,
+  INSIDER_MINIMUM_PLAYERS,
   INSIDER_QUESTION_DURATION_SECONDS,
   INSIDER_VOTE_DURATION_SECONDS,
 } from './data/config';
@@ -24,8 +24,8 @@ export interface SetupPanelProps {
 }
 
 function startProblem(playerCount: number, missingWords: number): string | null {
-  if (playerCount < INSIDER_MATCH_MINIMUM_PLAYERS) {
-    return `ต้องมีอย่างน้อย ${String(INSIDER_MATCH_MINIMUM_PLAYERS)} คน (ตอนนี้ ${String(playerCount)} คน)`;
+  if (playerCount < INSIDER_MINIMUM_PLAYERS) {
+    return `ต้องมีอย่างน้อย ${String(INSIDER_MINIMUM_PLAYERS)} คน (ตอนนี้ ${String(playerCount)} คน)`;
   }
   return missingWords > 0 ? `คลังคำลับขาดอีก ${String(missingWords)} คำ` : null;
 }
