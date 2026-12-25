@@ -3,7 +3,7 @@ import type { Navigate } from '../App';
 import { firebaseAuth } from '../lib/firebase';
 import { Button } from '../shared/components';
 import { useRoom } from '../shared/hooks/useRoom';
-import { cancelPresence, joinRoom } from '../shared/services/roomService';
+import { joinRoom, leaveRoom, removePlayer, trackPresence } from '../shared/services/roomService';
 import { isInsiderRoom, isSpyfallRoom, isWerewolfRoom, type GameRoom, type PlayerId } from '../shared/types/room';
 import { Lobby } from './Lobby';
 import { RemovedNotice } from './RemovedNotice';
@@ -71,8 +71,12 @@ export function Room({ navigate, roomCode }: RoomProps) {
   useEffect(() => {
     if (!wasRemoved) return;
     window.sessionStorage.removeItem(roomSessionKey(normalizedCode));
-    void cancelPresence(normalizedCode).catch(() => undefined);
   }, [normalizedCode, wasRemoved]);
+
+  useEffect(
+    () => (ready && !wasRemoved ? trackPresence(normalizedCode) : undefined),
+    [normalizedCode, ready, wasRemoved],
+  );
 
   useEffect(() => {
     if (!hasRoomSession || !playerName.trim()) return;
@@ -159,7 +163,19 @@ export function Room({ navigate, roomCode }: RoomProps) {
   // A Host who refreshed during a game still returns to the setup screen for the next one.
   if (!inLobby && !showGameSetup && room.hostUid === currentPlayerId) setShowGameSetup(true);
   if (inLobby && !showGameSetup) {
-    return <Lobby currentPlayerId={currentPlayerId} onLeave={() => { navigate('/'); }} onStart={() => { setShowGameSetup(true); }} room={room} />;
+    return (
+      <Lobby
+        currentPlayerId={currentPlayerId}
+        onLeave={() => {
+          window.sessionStorage.removeItem(roomSessionKey(normalizedCode));
+          navigate('/');
+          void leaveRoom(normalizedCode).catch(() => undefined);
+        }}
+        onRemove={(playerId) => removePlayer(normalizedCode, playerId)}
+        onStart={() => { setShowGameSetup(true); }}
+        room={room}
+      />
+    );
   }
 
   return (

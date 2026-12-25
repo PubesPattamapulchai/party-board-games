@@ -27,9 +27,12 @@ export interface User {
 export type DataSnapshot = FakeSnapshot;
 export interface FakeReference {
   path: string;
+  /** Who created it. In the real SDK every reference belongs to one signed-in device. */
+  uid: string | null;
 }
 interface Listener {
   path: string;
+  uid: string | null;
   last: string;
   notify: (snapshot: FakeSnapshot) => void;
 }
@@ -41,6 +44,8 @@ let store: Stored = null;
 let currentUid: string | null = null;
 let serverOffset = 0;
 let listeners: Listener[] = [];
+let connected = true;
+let disconnectWrites: { uid: string | null; path: string; value: unknown }[] = [];
 
 function segments(path: string): string[] {
   return path.split('/').filter(Boolean);
@@ -174,7 +179,8 @@ function denied(kind: string, path: string): Error {
 }
 
 function infoValue(path: string): Stored {
-  return path === `${INFO_PREFIX}serverTimeOffset` ? serverOffset : null;
+  if (path === `${INFO_PREFIX}serverTimeOffset`) return serverOffset;
+  return path === `${INFO_PREFIX}connected` ? connected : null;
 }
 
 function snapshotOf(value: Stored): FakeSnapshot {
@@ -191,7 +197,10 @@ function notifyListeners(): void {
     const serialized = JSON.stringify(value);
     if (serialized !== listener.last && listeners.includes(listener)) {
       listener.last = serialized;
+      const previous = currentUid;
+      currentUid = listener.uid;
       listener.notify(snapshotOf(value));
+      currentUid = previous;
     }
   }
 }
@@ -211,8 +220,8 @@ async function attempt<T>(task: () => T): Promise<T> {
 }
 
 /** Keeps the caller's identity across the simulated network delay. */
-function asCaller<T>(task: () => T): Promise<T> {
-  const caller = currentUid;
+function asCaller<T>(owner: string | null, task: () => T): Promise<T> {
+  const caller = currentUid ?? owner;
   return attempt(() => {
     const previous = currentUid;
     currentUid = caller;
@@ -233,6 +242,8 @@ export const fakeDb = {
     currentUid = null;
     serverOffset = 0;
     listeners = [];
+    connected = true;
+    disconnectWrites = [];
   },
   signInAs(uid: string | null): void {
     currentUid = uid;
@@ -248,6 +259,26 @@ export const fakeDb = {
   setServerOffset(milliseconds: number): void {
     serverOffset = milliseconds;
     notifyListeners();
+  },
+  /** What the client SDK reports in .info/connected. */
+  setConnected(value: boolean): void {
+    connected = value;
+    notifyListeners();
+  },
+  /** The server notices that a player is gone and runs their onDisconnect writes, rules included. */
+  dropConnection(uid: string): void {
+    const due = disconnectWrites.filter((write) => write.uid === uid);
+    disconnectWrites = disconnectWrites.filter((write) => write.uid !== uid);
+    const previous = currentUid;
+    currentUid = uid;
+    for (const { path, value } of due) {
+      try {
+        commit([[path, toStored(value, path)]]);
+      } catch {
+        // A refused write is dropped by the server.
+      }
+    }
+    currentUid = previous;
   },
 };
 
@@ -279,11 +310,11 @@ export function signInAnonymously(): Promise<{ user: User }> {
 }
 
 export function ref(_database: unknown, path: string): FakeReference {
-  return { path };
+  return { path, uid: currentUid };
 }
 
-export function get({ path }: FakeReference): Promise<FakeSnapshot> {
-  return asCaller(() => {
+export function get({ path, uid }: FakeReference): Promise<FakeSnapshot> {
+  return asCaller(uid, () => {
     // The SDK sends get() to the server, which has no .info data.
     if (path.startsWith(INFO_PREFIX)) throw new Error('fake: read .info paths with onValue()');
     if (!isAllowed('read', path, store)) throw denied('read', path);
@@ -292,7 +323,7 @@ export function get({ path }: FakeReference): Promise<FakeSnapshot> {
 }
 
 export function onValue(
-  { path }: FakeReference,
+  { path, uid }: FakeReference,
   notify: (snapshot: FakeSnapshot) => void,
   onError?: ((error: Error) => void) | null,
   options?: { onlyOnce?: boolean },
@@ -306,7 +337,7 @@ export function onValue(
     notify(snapshotOf(value));
     return () => undefined;
   }
-  const listener: Listener = { path, last: JSON.stringify(value), notify };
+  const listener: Listener = { path, uid: currentUid ?? uid, last: JSON.stringify(value), notify };
   listeners.push(listener);
   notify(snapshotOf(value));
   return () => {
@@ -314,21 +345,21 @@ export function onValue(
   };
 }
 
-export function set({ path }: FakeReference, value: unknown): Promise<void> {
-  return asCaller(() => { commit([[path, toStored(value, path)]]); });
+export function set({ path, uid }: FakeReference, value: unknown): Promise<void> {
+  return asCaller(uid, () => { commit([[path, toStored(value, path)]]); });
 }
 
-export function update({ path }: FakeReference, values: Record<string, unknown>): Promise<void> {
-  return asCaller(() => {
+export function update({ path, uid }: FakeReference, values: Record<string, unknown>): Promise<void> {
+  return asCaller(uid, () => {
     commit(Object.entries(values).map(([key, value]) => [`${path}/${key}`, toStored(value, key)] as const));
   });
 }
 
 export function runTransaction(
-  { path }: FakeReference,
+  { path, uid }: FakeReference,
   updater: (current: unknown) => unknown,
 ): Promise<{ committed: boolean; snapshot: FakeSnapshot }> {
-  return asCaller(() => {
+  return asCaller(uid, () => {
     if (!isAllowed('read', path, store)) throw denied('read for transaction', path);
     const stored = childOf(store, path);
     let next = updater(null);
@@ -339,6 +370,21 @@ export function runTransaction(
   });
 }
 
-export function onDisconnect(): { set(value: unknown): Promise<void>; cancel(): Promise<void> } {
-  return { set: () => Promise.resolve(), cancel: () => Promise.resolve() };
+export function onDisconnect(
+  { path, uid }: FakeReference,
+): { set(value: unknown): Promise<void>; cancel(): Promise<void> } {
+  const forget = (): void => {
+    disconnectWrites = disconnectWrites.filter((write) => write.uid !== uid || write.path !== path);
+  };
+  return {
+    set: (value) => {
+      forget();
+      disconnectWrites.push({ uid, path, value });
+      return Promise.resolve();
+    },
+    cancel: () => {
+      forget();
+      return Promise.resolve();
+    },
+  };
 }

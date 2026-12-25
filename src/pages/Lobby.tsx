@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button, PlayerList, RoomCodeDisplay } from '../shared/components';
 import type { GameRoom, PlayerId } from '../shared/types/room';
 
@@ -5,6 +6,7 @@ export interface LobbyProps {
   currentPlayerId: PlayerId;
   onLeave: () => void;
   onStart: () => void;
+  onRemove: (playerId: PlayerId) => Promise<void>;
   room: GameRoom;
 }
 
@@ -14,7 +16,8 @@ const GAME_META = {
   werewolf: { icon: '🌙', label: 'Werewolf', message: 'รอผู้เล่นให้ครบ แล้ว Host จัดลำดับ Role' },
 } as const;
 
-export function Lobby({ currentPlayerId, onLeave, onStart, room }: LobbyProps) {
+export function Lobby({ currentPlayerId, onLeave, onStart, onRemove, room }: LobbyProps) {
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const isHost = room.hostUid === currentPlayerId;
   const meta = GAME_META[room.gameType];
   const connectedCount = Object.values(room.players).filter((player) => player.connected).length;
@@ -46,7 +49,21 @@ export function Lobby({ currentPlayerId, onLeave, onStart, room }: LobbyProps) {
             <div><span className="eyebrow">PLAYERS</span><h2>ผู้เล่นในห้อง</h2></div>
             <strong>{String(Object.keys(room.players).length)}</strong>
           </div>
-          <PlayerList currentPlayerId={currentPlayerId} players={room.players} />
+          <PlayerList
+            currentPlayerId={currentPlayerId}
+            players={room.players}
+            {...(isHost
+              ? {
+                  onRemove: (playerId: PlayerId) => {
+                    setRemoveError(null);
+                    onRemove(playerId).catch((error: unknown) => {
+                      setRemoveError(error instanceof Error ? error.message : 'นำผู้เล่นออกไม่สำเร็จ');
+                    });
+                  },
+                }
+              : {})}
+          />
+          {removeError ? <div className="form-error" role="alert">{removeError}</div> : null}
           <p className="privacy-note">🔒 การ์ดลับจะแสดงเฉพาะบนหน้าจอของเจ้าของ Role</p>
         </aside>
       </div>

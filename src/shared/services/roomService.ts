@@ -339,9 +339,6 @@ export async function createRoom(options: CreateRoomOptions): Promise<GameRoom> 
       // host yet, so our privacy-preserving rules rightly deny that read.  A plain
       // write only needs the creation rule, which verifies the host UID and game.
       await set(ref(firebaseDatabase, roomPath(code)), serializeRoom(room));
-      await onDisconnect(
-        ref(firebaseDatabase, roomPath(code, `players/${user.uid}/connected`)),
-      ).set(false);
       return room;
     } catch (error: unknown) {
       // A code collision is denied by the rules because another host owns that
@@ -373,32 +370,22 @@ export async function joinRoom(roomCode: RoomCode, playerName: string): Promise<
     );
   }
 
-  const basePlayer: Player = {
-    name: normalizeName(playerName),
-    isHost: user.uid === room.hostUid,
-    connected: true,
-    joinedAt: currentPlayer?.joinedAt ?? Date.now(),
-    assigned: currentPlayer?.assigned ?? false,
-  };
-  const player: Player | WerewolfPlayer =
-    room.gameType === 'werewolf'
-      ? {
-          ...basePlayer,
-          life: currentPlayer?.alive === false ? 'dead' : 'alive',
-          alive: currentPlayer?.alive ?? true,
-          revealed: false,
-          ...(currentPlayer?.eliminatedBy
-            ? { eliminatedBy: currentPlayer.eliminatedBy }
-            : {}),
-          ...(currentPlayer?.eliminatedAt ? { eliminatedAt: currentPlayer.eliminatedAt } : {}),
-        }
-      : basePlayer;
+  const name = normalizeName(playerName);
   const playerReference = ref(firebaseDatabase, roomPath(code, `players/${user.uid}`));
 
-  await update(playerReference, player);
-  await onDisconnect(
-    ref(firebaseDatabase, roomPath(code, `players/${user.uid}/connected`)),
-  ).set(false);
+  if (currentPlayer) {
+    await update(playerReference, { name, connected: true });
+  } else {
+    const newPlayer: Player = {
+      name, isHost: false, connected: true, joinedAt: Date.now(), assigned: false,
+    };
+    await set(
+      playerReference,
+      room.gameType === 'werewolf'
+        ? { ...newPlayer, life: 'alive', alive: true, revealed: false }
+        : newPlayer,
+    );
+  }
 
   const refreshedRoom = await readRoomForPlayer(code, user.uid);
 
@@ -409,28 +396,41 @@ export async function joinRoom(roomCode: RoomCode, playerName: string): Promise<
   return refreshedRoom;
 }
 
-export async function leaveRoom(roomCode: RoomCode, playerId?: PlayerId): Promise<void> {
+/** Gives up the seat before a game. During a game the seat stays and only shows as offline. */
+export async function leaveRoom(roomCode: RoomCode): Promise<void> {
   const code = normalizeAndValidateRoomCode(roomCode);
-  const user = await ensureAnonymousUser();
-  const uid = playerId ?? user.uid;
+  const { uid } = await ensureAnonymousUser();
+  const [hostUid, status] = await Promise.all([
+    get(ref(firebaseDatabase, roomPath(code, 'hostUid'))),
+    get(ref(firebaseDatabase, roomPath(code, 'state/status'))),
+  ]);
+  const isOpen = status.val() === 'lobby' || status.val() === 'result';
 
-  if (uid !== user.uid) {
-    const room = await requireHost(code);
-    if (room.hostUid !== user.uid) {
-      throw new Error('Only the host can disconnect another player');
-    }
-  }
-
-  const connectedReference = ref(firebaseDatabase, roomPath(code, `players/${uid}/connected`));
-  await onDisconnect(connectedReference).cancel();
-  await set(connectedReference, false);
+  await (isOpen && hostUid.val() !== uid
+    ? set(ref(firebaseDatabase, roomPath(code, `players/${uid}`)), null)
+    : set(ref(firebaseDatabase, roomPath(code, `players/${uid}/connected`)), false));
 }
 
-/** Stops the server from writing connected = false for a player who is no longer in the room. */
-export async function cancelPresence(roomCode: RoomCode): Promise<void> {
-  const code = normalizeAndValidateRoomCode(roomCode);
-  const user = await ensureAnonymousUser();
-  await onDisconnect(ref(firebaseDatabase, roomPath(code, `players/${user.uid}/connected`))).cancel();
+/** Keeps players/{uid}/connected correct, also after the connection drops and comes back. */
+export function trackPresence(roomCode: RoomCode): Unsubscribe {
+  const uid = firebaseAuth.currentUser?.uid;
+  if (!uid) return () => undefined;
+  const connectedReference = ref(firebaseDatabase, roomPath(roomCode, `players/${uid}/connected`));
+
+  const goOnline = async (): Promise<void> => {
+    // The server forgets this instruction once it has used it, so it is given again every time.
+    await onDisconnect(connectedReference).set(false);
+    await set(connectedReference, true);
+  };
+  const unsubscribe = onValue(ref(firebaseDatabase, '.info/connected'), (snapshot) => {
+    // The rules refuse this for someone the Host has removed, which is fine.
+    if (snapshot.val() === true) void goOnline().catch(() => undefined);
+  });
+
+  return () => {
+    unsubscribe();
+    void onDisconnect(connectedReference).cancel().catch(() => undefined);
+  };
 }
 
 /** Works for every game, but only while nobody is playing. */
