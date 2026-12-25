@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Avatar } from '../../shared/art/Avatar';
-import { Button, Modal, Timer } from '../../shared/components';
+import { Burst } from '../../shared/art/covers';
+import { RoleArt } from '../../shared/art/RoleArt';
+import { Button, Modal, Speaker, Timer } from '../../shared/components';
 import type {
   InsiderPrivateState,
   InsiderQuestioningState,
@@ -35,6 +37,8 @@ export function MatchBar({ state, players }: { state: InsiderRoundState; players
 
 export interface QuestionPanelProps {
   state: InsiderQuestioningState;
+  /** Whose face speaks. Left out in places that do not know the players. */
+  masterUid?: PlayerId;
   isMaster: boolean;
   isHost: boolean;
   awaitingHost: boolean;
@@ -44,14 +48,16 @@ export interface QuestionPanelProps {
 }
 
 export function QuestionPanel({
-  state, isMaster, isHost, awaitingHost, busy, onSignal, onSkip,
+  state, masterUid = state.masterUid, isMaster, isHost, awaitingHost, busy, onSignal, onSkip,
 }: QuestionPanelProps) {
   const [answer, setAnswer] = useState<boolean | null>(null);
   const close = (): void => { setAnswer(null); };
 
   return (
     <section className="game__phase game__stack">
-      <h2>{isMaster ? 'ตอบคำถามของทุกคน' : 'ถาม Master เพื่อหาคำลับ'}</h2>
+      <Speaker portrait={<Avatar seed={masterUid} />}>
+        <h2>{isMaster ? 'ตอบคำถามของทุกคน' : 'ถาม Master เพื่อหาคำลับ'}</h2>
+      </Speaker>
       <Timer endsAt={state.endsAt} label="เวลาถามที่เหลือ" />
       {isMaster ? (
         <>
@@ -103,7 +109,10 @@ export interface RevealPanelProps {
 export function RevealPanel({ state, isHost, busy, onOpenVoting }: RevealPanelProps) {
   return (
     <section className="game__phase game__stack">
-      <h2>คำลับคือ “{state.secretWord}”</h2>
+      <div className="splash">
+        <Burst />
+        <h2 className="lettering"><small>คำลับคือ</small> {state.secretWord}</h2>
+      </div>
       <p>คุยกันว่าใครรู้คำนี้อยู่ก่อนแล้ว พร้อมเมื่อไหร่ค่อยเปิดโหวต</p>
       {isHost ? (
         <Button loading={busy} onClick={onOpenVoting}>เปิดโหวตหา Insider</Button>
@@ -163,11 +172,18 @@ export function VotingPanel({
           </Button>
         </>
       ) : (
-        <div className="game__status">
-          {isMaster ? 'รอบนี้คุณเป็น Master จึงไม่ได้โหวต' : 'แมตช์นี้เริ่มไปแล้ว รอแมตช์หน้า'}
-        </div>
+        <>
+          <ul className="game__suspects">
+            {voters.map((playerId) => (
+              <li className="game__suspect" key={playerId}><Avatar seed={playerId} />{nameOf(players, playerId)}</li>
+            ))}
+          </ul>
+          <div className="game__status">
+            {isMaster ? 'รอบนี้คุณเป็น Master จึงไม่ได้โหวต' : 'แมตช์นี้เริ่มไปแล้ว รอแมตช์หน้า'}
+          </div>
+        </>
       )}
-      <p className="game__hint">
+      <p className="game__count">
         ส่งแล้ว {receiptIds.filter((playerId) => voters.includes(playerId)).length}/{voters.length} คน
       </p>
       {awaitingHost ? <AwaitingHost /> : null}
@@ -179,6 +195,7 @@ export function RoleCard({ secret }: { secret: InsiderPrivateState }) {
   const meta = INSIDER_ROLE_META[secret.role];
   return (
     <div className={`game__secret game__secret--${secret.role.toLowerCase()}`}>
+      <RoleArt role={secret.role === 'MASTER' ? 'master' : secret.role === 'INSIDER' ? 'insider' : 'citizen'} />
       <strong>{meta.labelTh}</strong>
       <p>{meta.description}</p>
       {secret.role === 'CITIZEN' ? (

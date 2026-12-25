@@ -9,14 +9,18 @@ function isHoldKey(event: KeyboardEvent): boolean {
  * A face-down card that shows its secret only while it is held, so nobody nearby sees it by
  * accident. People who cannot hold can keep it open with the second button.
  */
-export function SecretReveal({ children }: { children: ReactNode }) {
+export function SecretReveal({ children, pinnedContent }: {
+  children: ReactNode;
+  /** Secret controls that need a free hand, so they appear only while the card is kept open. */
+  pinnedContent?: ReactNode;
+}) {
   const [held, setHeld] = useState(false);
   const [pinned, setPinned] = useState(false);
   const open = held || pinned;
   const release = (): void => { setHeld(false); };
 
   return (
-    <div className="secret-reveal" data-open={open || undefined}>
+    <div className="secret-reveal" data-open={open || undefined} data-pinned={pinned || undefined}>
       <div className="secret-reveal__stage">
         <button
           className="secret-reveal__back"
@@ -43,6 +47,7 @@ export function SecretReveal({ children }: { children: ReactNode }) {
         </button>
         <div aria-hidden={!open} className="secret-reveal__face">{children}</div>
       </div>
+      {pinned ? pinnedContent : null}
       <button className="text-link" onClick={() => { setPinned(!pinned); }} type="button">
         {pinned ? 'ปิดการ์ด' : 'กดค้างไม่ถนัด เปิดค้างไว้'}
       </button>

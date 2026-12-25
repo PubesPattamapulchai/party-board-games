@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '../../shared/art/Avatar';
 import { Burst } from '../../shared/art/covers';
 import { Icon } from '../../shared/art/icons';
+import { RoleArt } from '../../shared/art/RoleArt';
 import { Button, Modal, PlayerList, RoomCodeDisplay, SecretReveal, Timer } from '../../shared/components';
 import {
   advanceWerewolfNight,
@@ -33,16 +34,6 @@ type BusyAction =
   | 'remove' | 'assign' | 'night' | 'night-action' | 'advance' | 'vote-start' | 'nominate'
   | 'nomination-close' | 'confirmation-start' | 'confirm' | 'confirmation-close'
   | 'continue' | 'special-win' | 'reset' | null;
-
-const PHASE_LABELS: Readonly<Record<string, string>> = {
-  lobby: 'เตรียมเกม',
-  assigned: 'แจกบทแล้ว',
-  night: 'กลางคืน',
-  dayDiscussion: 'เช้าแล้ว',
-  voting: 'โหวต',
-  execution: 'ผลการตัดสิน',
-  result: 'จบเกม',
-};
 
 interface TargetSelection {
   phaseId: string;
@@ -256,16 +247,14 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
   return (
     <main className="game game--werewolf" data-phase={room.state.phase}>
       <header className="game__header">
-        <div><h1 className="lettering">Werewolf</h1><p>คืนนี้ใครจะรอดถึงเช้า</p></div>
-        <RoomCodeDisplay code={room.code} />
+        <div><h1 className="lettering wordmark--werewolf">Werewolf</h1><p>คืนนี้ใครจะรอดถึงเช้า</p></div>
+        {room.state.phase === 'lobby' ? <RoomCodeDisplay code={room.code} /> : null}
       </header>
 
       {error ? <div className="game__error" role="alert">{error.message}</div> : null}
 
       <div className="game__grid">
-        <section className="game__panel game__stack">
-          <div className="game__phase-label">{PHASE_LABELS[room.state.phase] ?? 'กำลังเล่น'}</div>
-
+        <section className={`game__panel game__stack${room.state.phase === 'night' && !activeTurn ? ' game__panel--night' : ''}`}>
           {room.state.phase === 'lobby' ? (
             <section className="game__stack">
               <h2>จัดชุดบทบาท</h2>
@@ -323,17 +312,16 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
 
           {room.state.status === 'night' && room.state.phase === 'night' ? (
             <section className="game__stack">
-              <div className="game__night-head">
-                <div><span>คืนที่ {room.state.night}</span><h2>{room.state.actionSequence?.[room.state.actionIndex ?? 0]?.roleTh ?? 'Night action'}</h2></div>
-                <Timer endsAt={room.state.endsAt} label="เวลาของบทบาท" onExpire={isHost ? handleAdvanceNight : undefined} />
+              {activeTurn
+                ? <h2>ถึงคิวของคุณ · {activeTurn.role.th}</h2>
+                : <div className="game__sleep"><h2>{isAlive ? 'หลับตาและรอเรียกบทบาทของคุณ' : 'คุณถูกกำจัดแล้ว จึงดูได้อย่างเดียว'}</h2></div>}
+              <Timer endsAt={room.state.endsAt} label="เวลาของบทบาท" onExpire={isHost ? handleAdvanceNight : undefined} />
+              <div className="game__progress">
+                คืนที่ {room.state.night} · กำลังเรียก: {room.state.actionSequence?.[room.state.actionIndex ?? 0]?.roleTh ?? 'บทถัดไป'} · ลำดับ {room.state.step}/{room.state.total}
               </div>
               <p>{room.state.actionSequence?.[room.state.actionIndex ?? 0]?.action}</p>
-              <div className="game__progress">ลำดับ {room.state.step} / {room.state.total}</div>
-              {!isAlive ? <div className="game__notice">คุณถูกกำจัดแล้ว จึงดูได้อย่างเดียว</div> : null}
-              {isAlive && !activeTurn ? <div className="game__sleep">หลับตาและรอเรียกบทบาทของคุณ</div> : null}
               {activeTurn ? (
                 <div className="game__action-card">
-                  <strong>ถึงคิวของคุณ · {activeTurn.role.th}</strong>
                   <p>{activeTurn.behavior.prompt}</p>
                   {canHeal ? (
                     <label className="game__toggle"><input checked={willHeal} onChange={(event) => { setHealPhaseId(event.currentTarget.checked ? activeTurn.phaseId : null); }} type="checkbox" /> ใช้ยาช่วย {activeTurn.context.wolfTargetName}</label>
@@ -386,9 +374,18 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
           {room.state.phase === 'dayDiscussion' ? (
             <section className="game__stack">
               <h2>รุ่งเช้า · คืนที่ {room.state.night}</h2>
-              {room.state.morningDeathIds.length === 0
-                ? <div className="game__notice">คืนนี้ไม่มีผู้ถูกกำจัด</div>
-                : <div className="game__deaths">{room.state.morningDeathIds.map((id) => <Avatar key={id} mood="dead" seed={id} />)}ถูกกำจัด: {room.state.morningDeathIds.map((id) => candidateName(id)).join(', ')}</div>}
+              <div className="splash splash--dawn">
+                {room.state.morningDeathIds.length > 0 ? (
+                  <div className="splash__cast">
+                    {room.state.morningDeathIds.map((id) => <Avatar key={id} mood="dead" seed={id} />)}
+                  </div>
+                ) : null}
+                <p>
+                  {room.state.morningDeathIds.length > 0
+                    ? `ถูกกำจัด: ${room.state.morningDeathIds.map((id) => candidateName(id)).join(', ')}`
+                    : 'คืนนี้ไม่มีผู้ถูกกำจัด'}
+                </p>
+              </div>
               <p>พูดคุย วิเคราะห์ และห้ามเปิดเผย Role ที่ระบบยังไม่เปิด</p>
               {isHost && room.state.night === 1 && room.state.firstNightNoElimination
                 ? <Button loading={busyAction === 'continue'} onClick={handleContinue}>ข้ามโหวตและเริ่มคืนที่ 2</Button>
@@ -460,7 +457,11 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
 
           {room.state.phase === 'result' ? (
             <section className="game__winner">
-              <div className="splash"><Burst /><h2 className="lettering">{room.state.winnerLabel} ชนะ</h2></div>
+              <div className="splash">
+                <Burst />
+                {room.state.winner === 'special' ? null : <RoleArt role={room.state.winner === 'werewolves' ? 'wolf' : 'village'} />}
+                <h2 className="lettering"><span>{room.state.winnerLabel}</span> <span>ชนะ</span></h2>
+              </div>
               {room.state.lastEliminatedIds.length > 0
                 ? <div className="game__deaths">{room.state.lastEliminatedIds.map((id) => <Avatar key={id} mood="dead" seed={id} />)}ถูกกำจัดล่าสุด: {room.state.lastEliminatedIds.map((id) => candidateName(id)).join(', ')}</div>
                 : null}
@@ -478,6 +479,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
           ) : null}
           <h2>ผู้เล่น ({alivePlayerIds.length} มีชีวิต / {playerIds.length})</h2>
           <PlayerList
+            className={room.state.phase === 'lobby' ? 'player-list--cast' : ''}
             currentPlayerId={currentPlayerId}
             players={room.players}
             {...(isHost && room.state.phase === 'lobby' ? { onRemove: handleRemovePlayer } : {})}
@@ -487,7 +489,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
       </div>
 
       <Modal closeLabel="ซ่อนการ์ด" onClose={() => { setSecretOpen(false); }} open={secretOpen && Boolean(secret)} title="การ์ดลับของคุณ">
-        {secret ? <SecretReveal><SecretCard isAlive={isAlive} players={room.players} secret={secret} /></SecretReveal> : null}
+        {secret ? <SecretReveal key={room.state.phase === 'lobby' ? 'lobby' : secret.role.key}><SecretCard isAlive={isAlive} players={room.players} secret={secret} /></SecretReveal> : null}
       </Modal>
     </main>
   );

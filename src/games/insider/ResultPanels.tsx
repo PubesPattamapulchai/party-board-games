@@ -112,7 +112,6 @@ export function MatchResultPanel({ state, players, isHost, busy, onReset }: Matc
   const losers = standings.filter((standing) => standing.isLoser);
   return (
     <section className="game__result game__stack">
-      <h2>จบแมตช์ · {state.roundNumber} รอบ</h2>
       <div className="splash splash--losers">
         <Burst />
         <p className="lettering">แต้มน้อยสุด!</p>
@@ -122,6 +121,7 @@ export function MatchResultPanel({ state, players, isHost, busy, onReset }: Matc
           ))}
         </ul>
       </div>
+      <h2>จบแมตช์ · {state.roundNumber} รอบ</h2>
       <table className="game__scores game__scores--final">
         <thead>
           <tr><th scope="col">อันดับ</th><th scope="col">ผู้เล่น</th><th scope="col">แต้ม</th></tr>

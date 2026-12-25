@@ -14,6 +14,7 @@ interface GameCard {
   title: string;
   description: string;
   players: string;
+  line?: string;
 }
 
 const GAMES: readonly GameCard[] = [
@@ -34,6 +35,7 @@ const GAMES: readonly GameCard[] = [
     title: 'Werewolf',
     description: 'หมู่บ้านหลับใหล บทบาทลับตื่นขึ้น และทุกคะแนนอาจเปลี่ยนเกม',
     players: '3+ คน · หลายรอบ',
+    line: 'คืนนี้… มีคนไม่ตื่น',
   },
 ];
 
@@ -91,7 +93,8 @@ export function Home({ navigate }: HomeProps) {
             type="button"
           >
             <CoverArt gameType={game.gameType} />
-            <strong className="lettering">{game.title}</strong>
+            <strong className={`lettering wordmark--${game.gameType}`}>{game.title}</strong>
+            {game.line ? <span aria-hidden="true" className="balloon game-card__line">{game.line}</span> : null}
             <span className="game-card__caption">
               <span className="game-card__description">{game.description}</span>
               <span className="game-card__meta">{game.players}</span>

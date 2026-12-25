@@ -72,8 +72,8 @@ export function CreateRoomPage({ navigate, search }: CreateRoomPageProps) {
     <main className={`shell shell--centered create-page ground--${gameType}`}>
       <section className="surface create-card">
         <div className="create-card__cover">
-          <CoverArt gameType={gameType} />
-          <span aria-hidden="true" className="lettering">{game}</span>
+          <CoverArt banner gameType={gameType} />
+          <span aria-hidden="true" className={`lettering wordmark--${gameType}`}>{game}</span>
         </div>
         <button className="text-link" onClick={() => { navigate('/'); }} type="button">
           <Icon name="left" /> เลือกเกมอื่น

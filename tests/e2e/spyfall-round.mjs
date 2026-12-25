@@ -45,6 +45,10 @@ try {
       db.setServerOffset((round + 1) * 361_000);
       for (const { page } of players) await see(page, 'หมดเวลา');
     } else {
+      assert.equal(await spy.page.locator('.game__location').count(), 0, 'the page itself does not give the Spy away');
+      await button(spy.page, 'ดูการ์ดลับของฉัน').click();
+      await button(spy.page, 'กดค้างไม่ถนัด เปิดค้างไว้').click();
+      await look([spy], 'spyfall-guess');
       await spy.page.locator('.game__location').first().click();
       await button(spy.page, 'ยืนยันคำตอบ').click();
       for (const { page } of players) await see(page, /Spy เดา(ถูก|ผิด)/u);

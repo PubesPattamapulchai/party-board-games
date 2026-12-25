@@ -34,8 +34,8 @@ export function Lobby({ currentPlayerId, onLeave, onStart, onRemove, room }: Lob
       <div className="lobby-layout">
         <section className="surface lobby-hero">
           <div className="lobby-hero__cover">
-            <CoverArt gameType={room.gameType} />
-            <span className="lettering">{meta.label}</span>
+            <CoverArt banner gameType={room.gameType} />
+            <span className={`lettering wordmark--${room.gameType}`}>{meta.label}</span>
           </div>
           <h1>ห้องพร้อมแล้ว</h1>
           <p>ส่งรหัสนี้ให้เพื่อน แล้วรอทุกคนเข้าห้องก่อนเริ่มเกม</p>
@@ -44,7 +44,7 @@ export function Lobby({ currentPlayerId, onLeave, onStart, onRemove, room }: Lob
           {isHost ? (
             <Button className="lobby-start" onClick={onStart}>ตั้งค่าและเริ่มเกม</Button>
           ) : (
-            <div className="waiting-indicator"><span aria-hidden="true">. . .</span> รอ Host เริ่มเกม</div>
+            <div className="waiting-indicator">รอ Host เริ่มเกม<span aria-hidden="true">...</span></div>
           )}
         </section>
 

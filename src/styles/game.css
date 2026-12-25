@@ -15,13 +15,11 @@
 
 .game__header { display: flex; align-items: end; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; width: min(70rem, 100%); margin: 0 auto 1rem; }
 .game__header .lettering { transform: rotate(-3deg); }
-.game__header p { margin-top: .5rem; font-weight: 700; }
+.game__header p { margin-top: .8rem; font-weight: 700; }
 .game__header .room-code { width: auto; }
 .game__header .room-code__label { display: none; }
 .game__header .room-code__value span { width: 2.4rem; height: 2.75rem; font-size: 1.5rem; }
 .game__header .room-code .button { min-height: 2.75rem; }
-.game--spyfall .lettering { color: var(--yellow); }
-.game--werewolf .game__header .lettering { color: #8dff62; }
 
 .game__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; width: min(70rem, 100%); margin: 0 auto; }
 .game__panel { min-width: 0; padding: 1.1rem; border: var(--line-bold); border-radius: 4px; color: var(--ink); background: var(--paper); }
@@ -34,28 +32,30 @@
 .game__facts p { flex: 1 1 9rem; padding: .5rem .8rem; border: var(--line); border-radius: 1.4rem 1.4rem 1.4rem 4px; font-family: var(--speech); }
 .game__facts strong { display: block; font: 700 1.35rem/1.3 var(--display); overflow-wrap: anywhere; }
 .game__phase, .game__result, .game__vote, .game__guess, .game__winner { animation: slam .4s cubic-bezier(.16, 1, .3, 1); }
-.game__phase h2, .game__night-head h2 { font-size: 1.75rem; }
+.game__phase h2 { font-size: 1.75rem; }
+.game__phase .speaker h2 { font-size: 1.3rem; }
 
-.game__room-row, .game__actions, .game__pills, .game__night-head, .game__loops, .game__duration, .game__host-tools, .game__role-add { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-.game__room-row > .button { flex: 1; }
+.game__room-row, .game__actions, .game__loops, .game__duration, .game__host-tools, .game__role-add { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.game__room-row > .button { flex: 1 0 auto; }
 .game__actions > .button { flex: 1 1 8rem; }
-.game__night-head, .game__loops, .game__duration { justify-content: space-between; }
-.game__pills span { font-weight: 700; }
-.game__pills span + span::before { margin-right: .6rem; content: '·'; }
+.game__loops, .game__duration { justify-content: space-between; }
 .game__duration select { flex: 0 1 12rem; }
 .game__role-add > :first-child { flex: 1 1 10rem; width: auto; }
 .game__host-tools { padding-top: .9rem; border-top: 3px dashed var(--ink); }
 
 /* Narrator boxes tell where the story is; balloons tell what to do. */
-.game__match-bar, .game__phase-label, .game__status, .game__notice, .game__progress, .game__warning, .game__ok, .game__result-note, .game__team, .game__error {
-  padding: .5rem .8rem; border: var(--line); border-radius: 4px; background: var(--yellow); font-weight: 700;
+.game__match-bar, .game__status, .game__notice, .game__progress, .game__warning, .game__ok, .game__result-note, .game__team, .game__error {
+  padding: .5rem .8rem; border: var(--line); border-radius: 4px; color: var(--ink); background: var(--yellow); font-weight: 700;
 }
 .game__match-bar strong { font-size: 1.15em; }
-.game__phase-label { justify-self: start; }
+.game__count { font: 700 2rem/1.2 var(--display); text-align: center; }
 .game__ok { background: #b9f5c8; }
 .game__warning, .game__error { background: #ffb3a8; }
 .game__error { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(70rem, 100%); margin: 0 auto 1rem; color: var(--ink); }
-.game__sleep { padding: 2.2rem 1rem; border: var(--line); border-radius: 4px; color: #dfe5ff; background: #111a4a; font: 600 1.2rem/1.5 var(--speech); text-align: center; }
+.game__panel--night { color: var(--paper); background: #26357f; }
+.game__sleep { display: grid; min-height: 14rem; padding: 1.5rem 1rem; place-items: center; border: var(--line); border-radius: 4px; background: #0b1238; text-align: center; }
+.game__sleep h2 { font: 600 1.9rem/1.45 var(--speech); }
+.game__guess { width: 100%; }
 .game__action-card, .game__guess { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; padding-top: 1rem; border-top: var(--line-bold); }
 
 .game__stepper { display: flex; align-items: center; gap: .3rem; }
@@ -75,7 +75,7 @@
 .game__role-list li > div { display: flex; gap: .3rem; }
 
 /* Suspects are portraits; the chosen one gets the ink. */
-.game__suspects, .game__targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); gap: .6rem; }
+.game__suspects, .game__targets { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); gap: .6rem; }
 .game__suspect, .game__target {
   display: grid; justify-items: center; gap: .3rem; min-width: 0; padding: .6rem .3rem; overflow-wrap: anywhere; border: var(--line); border-radius: 4px;
   background: #fff8d2; font-weight: 700; line-height: 1.25; transition: background-color .15s ease-out, transform .25s cubic-bezier(.16, 1, .3, 1);
@@ -90,7 +90,7 @@
 .game__locations { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; }
 .game__location { min-height: 3rem; padding: .4rem .6rem; border: var(--line); border-radius: 4px; background: #fff8d2; font-weight: 700; line-height: 1.25; }
 @media (hover: hover) { .game__location:hover:not(:disabled) { background: var(--yellow); } }
-@media (hover: hover) { .game__location--selected, .game__location--selected:hover:not(:disabled) { color: var(--paper); background: var(--red); } }
+.game__location--selected, .game__location--selected:hover:not(:disabled) { color: var(--paper); background: var(--red); }
 .game__location:disabled { opacity: .5; cursor: not-allowed; }
 .game__pack { display: grid; gap: .6rem; padding: .9rem; border: var(--line); border-radius: 4px; background: #e6d6f7; }
 .game__chat { display: grid; gap: .4rem; font-family: var(--speech); }
@@ -98,14 +98,25 @@
 .game__signals { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-weight: 700; }
 
 /* Splash panels: the only place everything gets loud. */
-.splash { position: relative; display: grid; min-height: 15rem; padding: 2.4rem 2.2rem; place-content: center; justify-items: center; gap: .6rem; text-align: center; animation: slam .55s cubic-bezier(.16, 1, .3, 1); }
+.splash {
+  position: relative; display: grid; min-height: 17rem; margin: -1.1rem -1.1rem 0; padding: 2.6rem 1.6rem; place-content: center; justify-items: center; gap: .6rem;
+  border-bottom: var(--line-bold); background: radial-gradient(#3f54bd 1.7px, transparent 2px) 0 0 / 9px 9px, var(--indigo); text-align: center; animation: slam .55s cubic-bezier(.16, 1, .3, 1);
+}
+.splash--losers { background: radial-gradient(#ff9d00 1.7px, transparent 2px) 0 0 / 9px 9px, var(--yellow); }
+.splash--dawn { min-height: 15rem; margin: 0; border: var(--line); border-radius: 4px; background: radial-gradient(circle at 50% 118%, #fff3b0 0 9rem, transparent 9.1rem), #ff8a3c; }
+.splash--dawn p { padding: .3rem .9rem; border: var(--line); border-radius: 4px; background: var(--paper); font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+.game__match-bar + .game__phase > .splash:first-child { margin-top: 0; border-top: var(--line-bold); }
 .splash > :not(.burst) { position: relative; }
-.burst { position: absolute; inset: 0; width: 100%; height: 100%; }
-.splash .lettering { max-width: 100%; color: var(--red); font-size: clamp(2.1rem, 9.5vw, 3.4rem); line-height: 1.2; letter-spacing: 0; -webkit-text-stroke: .13em var(--paper); overflow-wrap: anywhere; text-wrap: balance; transform: rotate(-3deg); }
+.burst { position: absolute; inset: .4rem; width: calc(100% - .8rem); height: calc(100% - .8rem); }
+.splash .lettering { max-width: min(68cqw, 100%); color: var(--red); font-size: clamp(1.9rem, 8.4vw, 3.4rem); line-height: 1.2; letter-spacing: 0; -webkit-text-stroke: .13em var(--paper); overflow-wrap: anywhere; text-wrap: balance; transform: rotate(-3deg); }
+.splash .lettering :is(span, small) { display: block; white-space: nowrap; }
+.splash .lettering small { font-size: .55em; }
+.game__panel { container-type: inline-size; }
+.splash > .role-art { width: 7.5rem; height: 7.5rem; }
 .splash .avatar { width: 6rem; height: 6rem; border-width: 4px; background: var(--paper); }
 .splash--losers .burst path { fill: #5cc8ff; }
 .splash__cast { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem .8rem; margin: 0; padding: 0; list-style: none; }
-.splash__cast li { display: grid; justify-items: center; gap: .2rem; max-width: 9rem; font-weight: 700; line-height: 1.25; }
+.splash__cast li { display: grid; align-content: start; justify-items: center; gap: .2rem; max-width: 9rem; font-weight: 700; line-height: 1.25; }
 .splash__cast span { max-width: 100%; padding: 0 .5rem; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); overflow-wrap: anywhere; }
 .splash__cast:has(li:nth-child(4)) .avatar { width: 4rem; height: 4rem; }
 
@@ -136,6 +147,5 @@
   .game__grid > :only-child { grid-column: 1 / -1; width: min(46rem, 100%); margin-inline: auto; }
   .game__panel { padding: 1.6rem; }
   .game__header .lettering { font-size: 3.6rem; }
-  .timer { font-size: 5rem; }
-  .splash { min-height: 19rem; }
+  .splash { min-height: 21rem; margin: -1.6rem -1.6rem 0; }
 }

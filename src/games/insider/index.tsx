@@ -111,6 +111,16 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
     });
   };
 
+  const roomTools = (
+    <div className="game__room-row">
+      <RoomCodeDisplay code={code} copyLabel="คัดลอกรหัส" />
+      <Button onClick={copyPlayerLink} variant="secondary">
+        {linkCopied ? 'คัดลอกแล้ว' : 'คัดลอกลิงก์ผู้เล่น'}
+      </Button>
+      <Button onClick={sharePlayerLink} variant="secondary">แชร์</Button>
+    </div>
+  );
+
   return (
     <main className="game game--insider" data-phase={state.status}>
       <header className="game__header">
@@ -129,29 +139,8 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
 
       <div className="game__grid">
         <section className="game__panel game__stack">
-          {round ? (
-            <>
-              <MatchBar players={players} state={round} />
-              {isHost && !wakeLock.supported ? (
-                <div className="game__status">
-                  เปิดหน้าจอนี้ค้างไว้ระหว่างแมตช์ ถ้าจอดับ เกมจะรอจนกว่าจะเปิดกลับมา
-                </div>
-              ) : null}
-              {secret ? (
-                <Button onClick={() => { setSecretOpenFor(round.roundId); }} variant="secondary">
-                  <Icon name="lock" /> ดูการ์ดลับของฉัน
-                </Button>
-              ) : null}
-            </>
-          ) : (
-            <div className="game__room-row">
-              <RoomCodeDisplay code={code} copyLabel="คัดลอกรหัส" />
-              <Button onClick={copyPlayerLink} variant="secondary">
-                {linkCopied ? 'คัดลอกแล้ว' : 'คัดลอกลิงก์ผู้เล่น'}
-              </Button>
-              <Button onClick={sharePlayerLink} variant="secondary">แชร์</Button>
-            </div>
-          )}
+          {round && round.status !== 'roundResult' ? <MatchBar players={players} state={round} /> : null}
+          {state.status === 'lobby' ? roomTools : null}
 
           {state.status === 'lobby' ? (
             <SetupPanel
@@ -172,6 +161,7 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
               awaitingHost={readyToSettle}
               busy={busy}
               isHost={isHost}
+              masterUid={state.masterUid}
               isMaster={state.masterUid === currentPlayerId}
               key={state.roundId}
               onSignal={(found) => { run(() => submitInsiderSignal(code, state.roundId, found)); }}
@@ -218,6 +208,17 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
               state={state}
             />
           ) : null}
+
+          {round?.status === 'roundResult' ? <MatchBar players={players} state={round} /> : null}
+          {round && secret ? (
+            <Button onClick={() => { setSecretOpenFor(round.roundId); }} variant="secondary">
+              <Icon name="lock" /> ดูการ์ดลับของฉัน
+            </Button>
+          ) : null}
+          {round && isHost && !wakeLock.supported ? (
+            <p className="game__hint">เปิดหน้าจอนี้ค้างไว้ระหว่างแมตช์ ถ้าจอดับ เกมจะรอจนกว่าจะเปิดกลับมา</p>
+          ) : null}
+          {state.status === 'result' ? roomTools : null}
         </section>
 
         {state.status === 'lobby' && isHost ? null : (
@@ -234,7 +235,7 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
         open={secret !== null && secretOpenFor === secret.roundId}
         title="การ์ดลับของคุณ"
       >
-        {secret ? <SecretReveal><RoleCard secret={secret} /></SecretReveal> : null}
+        {secret ? <SecretReveal key={secret.roundId}><RoleCard secret={secret} /></SecretReveal> : null}
       </Modal>
     </main>
   );

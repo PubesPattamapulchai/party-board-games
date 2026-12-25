@@ -4,7 +4,7 @@ export type Mood = 'calm' | 'smug' | 'sad' | 'dead';
 
 const SKINS = ['#ffd2a6', '#f2b27c', '#d98f55', '#a9683a', '#ffc2ad'];
 const HAIRS = ['#17120f', '#6b3413', '#b3202a', '#2a3f9d', '#5a2d83'];
-const SHIRTS = ['#e4141f', '#1296db', '#0d9a5f', '#f08a00', '#8a3fc4', '#ffd400'];
+const SHIRTS = ['#d90f1b', '#1296db', '#0d9a5f', '#f08a00', '#8a3fc4', '#ffd400'];
 
 /** Same player id, same face, on every screen. */
 function hash(text: string): number {

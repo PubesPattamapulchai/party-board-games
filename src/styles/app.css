@@ -5,7 +5,6 @@
   --red: #d90f1b;
   --blue: #1296db;
   --indigo: #1c2a72;
-  --green: #0d8a52;
   --muted: #5b5048;
   --line: 3px solid var(--ink);
   --line-bold: 4px solid var(--ink);
@@ -43,6 +42,17 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
   paint-order: stroke fill;
 }
 
+.wordmark--werewolf { color: #8dff62; }
+.wordmark--spyfall { color: var(--yellow); }
+
+/* A character says what to do. */
+.speaker { display: flex; align-items: center; gap: 1.5rem; }
+.speaker > :is(.avatar, .role-art) { width: 5.5rem; height: 5.5rem; flex: 0 0 auto; }
+.speaker > .role-art { padding: .3rem; border: var(--line); border-radius: 50%; background: var(--yellow); }
+.speaker__balloon { flex: 1; min-width: 0; padding: .7rem 1rem; }
+.speaker .speaker__balloon::after { top: 50%; bottom: auto; left: -1.72rem; transform: translateY(-50%) rotate(90deg) scaleX(-1); }
+.speaker__balloon h2 { font: 600 1.3rem/1.4 var(--speech); }
+
 /* The whole page is one printed ink, with dot screen fading out from the top. */
 .shell, .game {
   position: relative;
@@ -66,7 +76,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
 .shell--centered { display: grid; place-items: center; }
 
 .surface { border: var(--line-bold); border-radius: 4px; color: var(--ink); background: var(--paper); }
-.balloon { position: relative; border: var(--line-bold); border-radius: 1.6rem 1.6rem 1.6rem 4px; color: var(--ink); background: var(--paper); }
+.balloon { position: relative; border: var(--line-bold); border-radius: 1.6rem; color: var(--ink); background: var(--paper); }
+.balloon::after { position: absolute; bottom: -1.55rem; left: 1.8rem; width: 2.1rem; height: 1.62rem; content: ''; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 26'%3E%3Cpath d='M4 -2 2 23 30 -2' fill='white' stroke='%2317120f' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M6 -2h20v4H6z' fill='white'/%3E%3C/svg%3E") no-repeat; }
 
 .text-link, .brand-link {
   display: inline-flex; align-items: center; gap: .4rem; width: max-content; min-height: 2.75rem; padding: 0;
@@ -98,7 +109,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
 .hero .lettering { max-width: 22rem; color: var(--red); font-size: clamp(3.5rem, 17vw, 4rem); line-height: .86; transform: rotate(-3deg); }
 .hero .lettering span { display: block; margin-left: .55em; color: var(--paper); }
 .hero p { margin-top: 1.1rem; font-weight: 700; }
-.join-by-code { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .6rem; padding: .8rem 1rem 1rem; }
+.join-by-code { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .6rem; margin-bottom: .9rem; padding: .8rem 1rem 1rem; }
 .join-by-code input { min-width: 0; font: 700 1.5rem/1 var(--display); letter-spacing: .18em; text-transform: uppercase; }
 .join-by-code input::placeholder { font-size: 1rem; letter-spacing: normal; text-transform: none; }
 .join-by-code .button { min-height: 3.1rem; }
@@ -113,8 +124,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
 .game-card.game-card--werewolf .cover-art { flex-basis: 16.5rem; }
 .game-card .cover-art { width: 100%; min-height: 0; flex: 1 0 11.5rem; transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
 .game-card .lettering { position: absolute; top: .55rem; left: .6rem; font-size: clamp(2rem, 10.5vw, 2.9rem); transform: rotate(-3deg); }
-.game-card--werewolf .lettering { color: #8dff62; font-size: 3.4rem; }
-.game-card--spyfall .lettering { color: var(--yellow); }
+.game-card--werewolf .lettering { font-size: 3.4rem; }
+.game-card__line { position: absolute; top: 5.4rem; left: .8rem; width: 6.6rem; padding: .35rem .7rem; font: 600 1rem/1.35 var(--speech); }
+.game-card__line::after { right: .6rem; left: auto; transform: scaleX(-1); }
 .game-card__caption { position: relative; display: grid; gap: .3rem; padding: .6rem .7rem; border-top: var(--line); background: var(--yellow); line-height: 1.4; }
 .game-card__meta { font-size: .875rem; font-weight: 700; }
 .game-card__action { position: relative; padding: .55rem .7rem; border-top: var(--line); color: var(--paper); background: var(--red); font-weight: 700; transition: background-color .15s ease-out; }
@@ -123,7 +135,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
 .create-card, .join-card, .empty-state { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; width: min(28rem, 100%); padding: 1.15rem; }
 .create-card h1, .join-card h1, .empty-state h1 { font-size: 1.75rem; }
 .create-card__cover, .lobby-hero__cover { position: relative; overflow: hidden; border-bottom: var(--line-bold); }
-.create-card__cover { height: 16rem; margin: -1.15rem -1.15rem 0; }
+.create-card__cover { height: 13rem; margin: -1.15rem -1.15rem 0; }
 .create-card__cover .cover-art, .lobby-hero__cover .cover-art { width: 100%; height: 100%; }
 .create-card__cover .lettering, .lobby-hero__cover .lettering { position: absolute; top: .7rem; left: .9rem; font-size: 3rem; transform: rotate(-3deg); }
 
@@ -137,7 +149,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
 .lobby-hint { padding: .6rem .8rem; border: var(--line); border-radius: 4px; background: var(--yellow); font-weight: 700; }
 .privacy-note { color: var(--muted); }
 .waiting-indicator { min-height: 3.1rem; font: 600 1.15rem/3.1rem var(--speech); text-align: center; }
-.waiting-indicator span { display: inline-block; animation: waiting 1.4s steps(4, end) infinite; }
+.waiting-indicator span { display: inline-block; vertical-align: top; animation: waiting 1.4s steps(4, end) infinite; }
 @keyframes waiting { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .section-heading { display: flex; align-items: center; justify-content: space-between; }
 .section-heading h2 { font-size: 1.35rem; }
@@ -173,7 +185,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
 .player-list--cast .player-list__item--empty { border-style: dashed; color: var(--muted); background: none; animation: none; }
 .player-list__item--empty > span:first-child { display: grid; height: 5rem; place-items: center; font: 700 3rem/1 var(--display); }
 
-.route-loader { padding: .8rem 1.2rem; border: var(--line-bold); border-radius: 1.6rem 1.6rem 1.6rem 4px; color: var(--ink); background: var(--paper); font: 600 1.1rem/1.5 var(--speech); }
+.route-loader { padding: .8rem 1.2rem; border: var(--line-bold); border-radius: 1.6rem; color: var(--ink); background: var(--paper); font: 600 1.1rem/1.5 var(--speech); }
 .route-loader span { display: inline-block; width: .8rem; height: .8rem; margin-right: .6rem; border: var(--line); border-radius: 50%; background: var(--red); animation: hop .7s ease-out infinite alternate; }
 @keyframes hop { to { transform: translateY(-.4rem); } }
 
@@ -187,23 +199,26 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
 /* The secret card: ink back, face opens like a hole in the page while held. */
 .secret-reveal { display: grid; justify-items: center; gap: .3rem; }
 .secret-reveal__stage { display: grid; width: 100%; }
-.secret-reveal__stage > * { grid-area: 1 / 1; min-height: 20rem; border: var(--line-bold); border-radius: 4px; }
+.secret-reveal__stage > * { grid-area: 1 / 1; min-height: 29rem; border: var(--line-bold); border-radius: 4px; }
 .secret-reveal__back {
-  display: grid; align-content: center; justify-items: center; gap: .4rem; padding: 1rem; color: var(--paper);
+  display: grid; align-content: end; justify-items: center; gap: .3rem; padding: 1rem 1rem 1.4rem; color: var(--paper);
   background: radial-gradient(#4a3d35 1.7px, transparent 2px) 0 0 / 9px 9px, var(--ink);
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.secret-reveal__back .icon { width: 4.5rem; height: 4.5rem; color: var(--yellow); }
+.secret-reveal__back .icon { width: 3.4rem; height: 3.4rem; color: var(--yellow); }
 .secret-reveal__back span { font: italic 900 1.9rem/1.2 var(--display); }
 .secret-reveal__back small { font-size: 1rem; }
 .secret-reveal__face {
-  display: grid; align-content: center; padding: 1.2rem; background: var(--yellow); pointer-events: none;
-  visibility: hidden; clip-path: circle(0 at 50% 60%); transition: clip-path .22s ease-in, visibility 0s .22s;
+  display: grid; align-content: start; padding: 1rem 1.2rem 7.5rem; background: var(--yellow); pointer-events: none;
+  visibility: hidden; clip-path: circle(0 at 50% 88%); transition: clip-path .22s ease-in, visibility 0s .22s;
 }
-.secret-reveal[data-open] .secret-reveal__face { visibility: visible; clip-path: circle(120% at 50% 60%); transition: clip-path .5s cubic-bezier(.16, 1, .3, 1); }
+.secret-reveal[data-pinned] .secret-reveal__stage > * { min-height: 0; padding-bottom: 1.4rem; }
+.secret-reveal[data-open] .secret-reveal__face { visibility: visible; clip-path: circle(150% at 50% 88%); transition: clip-path .5s cubic-bezier(.16, 1, .3, 1); }
 
-.timer { width: max-content; font: 700 4rem/1 var(--display); font-variant-numeric: tabular-nums; }
-.timer--urgent { padding: .1em .3em; border: var(--line-bold); border-radius: 4px; color: var(--paper); background: var(--red); animation: shake .5s linear infinite; }
+.role-art { display: block; width: 9rem; height: 9rem; }
+
+.timer { width: 100%; font: 700 clamp(5rem, 27vw, 11rem)/1 var(--display); text-align: center; font-variant-numeric: tabular-nums; }
+.timer--urgent { padding: .06em 0; border: var(--line-bold); border-radius: 4px; color: var(--paper); background: var(--red); animation: shake .5s linear infinite; }
 .timer--expired { animation: none; }
 @keyframes shake { 0%, 100% { transform: rotate(-1.5deg); } 25% { transform: translateX(3px) rotate(1.5deg); } 50% { transform: rotate(-1deg) scale(1.03); } 75% { transform: translateX(-3px) rotate(1.5deg); } }
 
@@ -222,7 +237,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.25; t
   .hero { align-self: end; }
   .hero .lettering { font-size: clamp(4rem, 7.4vw, 6rem); }
   .hero p { margin-top: 1.5rem; font-size: 1.15rem; }
-  .join-by-code { align-self: start; border-radius: 1.8rem 1.8rem 4px 1.8rem; }
+  .join-by-code { align-self: start; }
+  .join-by-code::after { right: 1.8rem; left: auto; transform: scaleX(-1); }
+  .game-card__line { top: 8rem; }
   .game-grid { grid-column: 2; grid-row: 1 / span 2; min-height: calc(100dvh - 3.5rem); grid-template: 1fr 1fr / 1.15fr 1fr; }
   .game-card--werewolf { grid-column: 1; grid-row: 1 / -1; }
   .game-card .lettering { font-size: 3rem; }

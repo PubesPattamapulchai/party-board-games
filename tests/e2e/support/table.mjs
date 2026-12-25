@@ -82,6 +82,7 @@ export async function openTable() {
     }
     if (process.env.E2E_SHOTS) {
       for (const [index, who] of ['host', 'player'].entries()) {
+        if (!players[index]) continue;
         await players[index].page.screenshot({ path: `${process.env.E2E_SHOTS}/${label}-${who}.png`, fullPage: true });
       }
     }

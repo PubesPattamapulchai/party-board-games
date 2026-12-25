@@ -58,7 +58,7 @@ export function SetupPanel({
         <h2>ผู้เล่น {playerCount} คน</h2>
         <p className="game__hint">นำคนที่ไม่ได้เล่นออกก่อนเริ่ม ทุกคนที่เหลือจะได้เป็น Master</p>
       </div>
-      <PlayerList currentPlayerId={hostUid} onRemove={onRemove} players={players} />
+      <PlayerList className="player-list--cast" currentPlayerId={hostUid} onRemove={onRemove} players={players} />
 
       <div className="game__loops">
         <strong id="insider-loops">เล่นกี่วน?</strong>
