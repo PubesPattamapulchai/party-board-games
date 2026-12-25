@@ -220,7 +220,6 @@ export interface WerewolfActiveTurn {
   context: WerewolfTurnContext;
   resources: WerewolfResources;
   excludedTargets: PlayerId[];
-  result?: string;
   ruleAudit?: 'team-v3';
 }
 
@@ -256,7 +255,8 @@ interface WerewolfPrivateBase {
   resources: WerewolfResources;
   turn: WerewolfTurn;
   loverUid?: PlayerId;
-  loverName?: string;
+  /** The latest answer of a role that learns something, such as the Seer. */
+  lastResult?: { night: number; text: string };
 }
 
 export type WerewolfPrivateState =
@@ -322,7 +322,6 @@ export interface WerewolfPublicNightActionStep {
   roleName: string;
   roleTh: string;
   action: string;
-  duplicate: boolean;
   behavior: WerewolfTurnBehavior;
 }
 

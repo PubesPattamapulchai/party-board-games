@@ -22,6 +22,7 @@ import {
 import { getServerNow } from '../../shared/services/serverClockService';
 import type { PlayerId, WerewolfConfirmChoice } from '../../shared/types/room';
 import { getWerewolfPreset, getWerewolfRole, WEREWOLF_ROLES } from './data/roles';
+import { SecretCard } from './SecretCard';
 import type { WerewolfGameProps } from './types';
 import './styles.css';
 
@@ -355,7 +356,6 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
                       onClick={() => { handleNightAction(false); }}
                     >ยืนยันลับ</Button>
                   </div>
-                  {activeTurn.result ? <div className="werewolf-game__result-note">{activeTurn.result}</div> : null}
                 </div>
               ) : null}
               {isHost ? <Button loading={busyAction === 'advance'} onClick={handleAdvanceNight} variant="secondary">จบลำดับนี้ / ลำดับถัดไป</Button> : null}
@@ -447,7 +447,11 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
         </section>
 
         <aside className="werewolf-game__panel werewolf-game__stack">
-          {secret ? <Button onClick={() => { setSecretOpen(true); }} variant="secondary">🔒 ดู Role ของฉัน</Button> : null}
+          {secret ? (
+            <Button onClick={() => { setSecretOpen(true); }} variant="secondary">
+              🔒 ดู Role ของฉัน{secret.lastResult?.night === room.state.night ? ' · มีผลใหม่' : ''}
+            </Button>
+          ) : null}
           <h2>ผู้เล่น ({alivePlayerIds.length} มีชีวิต / {playerIds.length})</h2>
           <PlayerList players={room.players} currentPlayerId={currentPlayerId} />
           <div className="werewolf-game__legend"><span>● มีชีวิต</span><span>☠ ถูกกำจัด</span><span>🔒 ไม่เปิดเผย Role</span></div>
@@ -455,15 +459,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
       </div>
 
       <Modal closeLabel="ซ่อนการ์ด" onClose={() => { setSecretOpen(false); }} open={secretOpen && Boolean(secret)} title="การ์ดลับของคุณ">
-        {secret ? (
-          <div className={`werewolf-game__secret werewolf-game__secret--${secret.role.cat.toLowerCase()}`}>
-            <span>{secret.role.cat}</span>
-            <h2>{secret.role.th}</h2><h3>{secret.role.name}</h3>
-            <p>{secret.role.ability}</p>
-            {secret.teammates && secret.teammates.length > 0 ? <div className="werewolf-game__team">ทีมที่คุณรู้จัก: {secret.teammates.map((mate) => mate.name).join(', ')}</div> : null}
-            {!isAlive ? <div className="werewolf-game__deaths">คุณถูกกำจัดแล้ว จึงใช้พลังและโหวตไม่ได้</div> : null}
-          </div>
-        ) : null}
+        {secret ? <SecretCard isAlive={isAlive} players={room.players} secret={secret} /> : null}
       </Modal>
     </main>
   );

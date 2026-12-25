@@ -923,7 +923,9 @@ export async function advanceWerewolfNight(roomCode: RoomCode, advancedAt: numbe
   const step = engine?.actionSequence?.[index];
   if (!step) throw new Error('Night engine state is missing');
   const actions = room.actions?.[room.state.night]?.[step.phaseId] ?? {};
-  const processed = processWerewolfNightStep(step, actions, engine.nightResolution, room.private);
+  const processed = processWerewolfNightStep(
+    step, actions, engine.nightResolution, room.private, room.players,
+  );
   const nextStep = engine.actionSequence?.[index + 1];
   if (nextStep) {
     const state = transitionWerewolfPhase(room.state, { type: 'ADVANCE_NIGHT', now: advancedAt });

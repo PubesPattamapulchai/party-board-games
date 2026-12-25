@@ -212,14 +212,13 @@ export function buildWerewolfNightSequence(
   roleKeys.forEach((key, sourceIndex) => {
     const role = requireRole(key);
     if (!isRoleActive(role, options.night, options.manualActiveRoleKeys)) return;
-    const duplicate = seen.has(key);
+    // Everyone with the same role wakes up together, once.
+    if (seen.has(key)) return;
     seen.add(key);
-    const actorIds = duplicate
-      ? []
-      : Object.entries(privateState)
-          .filter(([playerId, secret]) =>
-            players[playerId]?.alive === true && werewolfRoleKey(secret.role) === key)
-          .map(([playerId]) => playerId);
+    const actorIds = Object.entries(privateState)
+      .filter(([playerId, secret]) =>
+        players[playerId]?.alive === true && werewolfRoleKey(secret.role) === key)
+      .map(([playerId]) => playerId);
     const firstNightSafe = options.night === 1 && options.firstNightNoElimination;
     sequence.push({
       phaseId: phaseId(key, sourceIndex, options.now, options.random),
@@ -230,7 +229,6 @@ export function buildWerewolfNightSequence(
         ? role.firstAction
         : role.action,
       actorIds,
-      duplicate,
       behavior: getWerewolfTurnBehavior(role, firstNightSafe),
     });
   });
@@ -249,36 +247,33 @@ function uniqueMajority(actions: readonly WerewolfAction[]): PlayerId | undefine
   return leaders.length === 1 ? leaders[0]?.[0] : undefined;
 }
 
-function updateResult(
-  secret: WerewolfPrivateState,
-  result: string,
-): WerewolfPrivateState {
-  if (!secret.turn.active) return secret;
-  return { ...secret, turn: { ...secret.turn, result } };
-}
-
+/** What a role learns from its target, or null for roles that only act. */
 function informationResult(
   kind: WerewolfActionKind,
   targets: readonly PlayerId[],
   privateState: Record<PlayerId, WerewolfPrivateState>,
-): string {
-  const first = targets[0] ? privateState[targets[0]] : undefined;
-  const second = targets[1] ? privateState[targets[1]] : undefined;
-  if (!first) return 'ไม่มีเป้าหมาย';
+  players: Record<PlayerId, WerewolfPlayer>,
+): string | null {
+  const [firstId = '', secondId = ''] = targets;
+  const first = privateState[firstId];
+  const second = privateState[secondId];
+  if (!first) return null;
+  const name = players[firstId]?.name ?? 'เป้าหมาย';
   switch (kind) {
     case 'seer':
       return isActualWerewolfRole(first.role) || first.role.name === 'Lycan'
-        ? 'เป้าหมายเป็นมนุษย์หมาป่า' : 'เป้าหมายไม่ใช่มนุษย์หมาป่า';
+        ? `${name} เป็นมนุษย์หมาป่า` : `${name} ไม่ใช่มนุษย์หมาป่า`;
     case 'aura':
       return first.role.name === 'Villager' || first.role.name === 'Werewolf'
-        ? 'เป้าหมายไม่มี Aura พิเศษ' : 'เป้าหมายเป็น Role พิเศษ';
-    case 'role-reveal': return `Role ของเป้าหมายคือ ${first.role.th} (${first.role.name})`;
-    case 'find-seer': return first.role.name === 'Seer' ? 'เป้าหมายคือ Seer' : 'เป้าหมายไม่ใช่ Seer';
-    case 'same-team':
-      if (!second) return 'ต้องมีสองเป้าหมาย';
-      return getWerewolfTeam(first.role, first.resources) === getWerewolfTeam(second.role, second.resources)
-        ? 'ทั้งสองอยู่ฝ่ายเดียวกัน' : 'ทั้งสองอยู่คนละฝ่าย';
-    default: return 'บันทึก Action แล้ว';
+        ? `${name} ไม่ใช่ Role พิเศษ` : `${name} เป็น Role พิเศษ`;
+    case 'role-reveal': return `${name} คือ ${first.role.th} (${first.role.name})`;
+    case 'find-seer': return first.role.name === 'Seer' ? `${name} คือ Seer` : `${name} ไม่ใช่ Seer`;
+    case 'same-team': {
+      if (!second) return null;
+      const together = getWerewolfTeam(first.role, first.resources) === getWerewolfTeam(second.role, second.resources);
+      return `${name} และ ${players[secondId]?.name ?? 'เป้าหมาย'} ${together ? 'อยู่ฝ่ายเดียวกัน' : 'อยู่คนละฝ่าย'}`;
+    }
+    default: return null;
   }
 }
 
@@ -287,6 +282,7 @@ export function processWerewolfNightStep(
   actions: Record<PlayerId, WerewolfAction>,
   resolution: WerewolfNightResolution,
   privateState: Record<PlayerId, WerewolfPrivateState>,
+  players: Record<PlayerId, WerewolfPlayer>,
 ): WerewolfNightStepResult {
   const nextResolution: WerewolfNightResolution = {
     ...resolution,
@@ -299,9 +295,12 @@ export function processWerewolfNightStep(
   const selected = submitted.flatMap((action) => action.selected);
 
   switch (step.behavior.kind) {
-    case 'werewolf':
-      nextResolution.wolfTarget = uniqueMajority(submitted);
+    case 'werewolf': {
+      // Without a majority nobody new is chosen, and a victim of an earlier wolf role stays.
+      const target = uniqueMajority(submitted);
+      if (target) nextResolution.wolfTarget = target;
       break;
+    }
     case 'protect': {
       const target = selected[0];
       if (target && !nextResolution.protectedPlayerIds.includes(target)) nextResolution.protectedPlayerIds.push(target);
@@ -364,9 +363,9 @@ export function processWerewolfNightStep(
   step.actorIds.forEach((actorId) => {
     const secret = nextPrivate[actorId];
     const action = actions[actorId];
-    if (secret && action) {
-      nextPrivate[actorId] = updateResult(secret, informationResult(step.behavior.kind, action.selected, nextPrivate));
-    }
+    if (!secret || !action) return;
+    const text = informationResult(step.behavior.kind, action.selected, nextPrivate, players);
+    if (text) nextPrivate[actorId] = { ...secret, lastResult: { night: resolution.night, text } };
   });
   return { resolution: nextResolution, privateState: nextPrivate };
 }
@@ -604,7 +603,6 @@ export function transitionWerewolfPhase(
         roleName: step.roleName,
         roleTh: step.roleTh,
         action: step.action,
-        duplicate: step.duplicate,
         behavior: step.behavior,
       }));
       return {
