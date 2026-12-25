@@ -4,6 +4,9 @@ import type { InsiderRoleMeta } from '../types';
 export const INSIDER_MINIMUM_PLAYERS = 3;
 export const INSIDER_QUESTION_DURATION_SECONDS = 5 * 60;
 export const INSIDER_VOTE_DURATION_SECONDS = 60;
+export const INSIDER_MATCH_MINIMUM_PLAYERS = 4;
+export const INSIDER_LOOP_LIMITS = { min: 1, max: 5, initial: 1 } as const;
+export const INSIDER_SETTLE_GRACE_MS = 1_000;
 
 export const INSIDER_ROLE_META: Readonly<Record<InsiderRole, InsiderRoleMeta>> = {
   MASTER: {
