@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:rules": "npx --yes firebase-tools@16.0.1 emulators:exec --project demo-party-board-games --only database \"vitest run --mode emulator tests/rules\"",
-    "test:e2e": "node tests/e2e/insider-match.mjs",
+    "test:e2e": "node tests/e2e/insider-match.mjs && node tests/e2e/werewolf-night.mjs && node tests/e2e/spyfall-round.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

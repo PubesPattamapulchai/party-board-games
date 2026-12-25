@@ -1,47 +1,10 @@
 // Plays Insider in real browser windows and compares every screen with a score kept by hand.
 // Usage: npm run test:e2e   (set E2E_SHOTS to a folder to keep screenshots)
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
-import { startPlaythroughServer } from './server.ts';
+import { button, openTable, see } from './support/table.mjs';
 
 const NAMES = ['โฮสต์', 'บี', 'ซี', 'ดี'];
-const shots = process.env.E2E_SHOTS;
-const server = await startPlaythroughServer();
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
-const problems = [];
-
-async function openWindow(name, viewport) {
-  const context = await browser.newContext({ viewport, permissions: ['clipboard-write'] });
-  const page = await context.newPage();
-  page.setDefaultTimeout(10_000);
-  page.on('pageerror', (error) => problems.push(`${name}: ${error.message}`));
-  page.on('console', (message) => {
-    // Browsers ask for /favicon.ico on their own; the site does not have one.
-    if (message.type() === 'error' && !message.location().url.endsWith('/favicon.ico')) problems.push(`${name}: ${message.text()} (${message.location().url})`);
-  });
-  return { name, page };
-}
-
-const button = (page, name) => page.getByRole('button', { name, exact: true });
-const see = (page, text) => page.getByText(text, { exact: false }).first().waitFor();
-
-async function look(players, label) {
-  for (const { name, page } of players) {
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    assert.ok(overflow <= 0, `${label}: the page of ${name} is ${overflow}px too wide`);
-  }
-  if (shots) {
-    await players[0].page.screenshot({ path: `${shots}/${label}-host.png`, fullPage: true });
-    await players[1].page.screenshot({ path: `${shots}/${label}-player.png`, fullPage: true });
-  }
-}
-
-async function join({ page, name }, code) {
-  await page.goto(`${server.url}room/${code}`);
-  await page.getByLabel('ชื่อผู้เล่น').fill(name);
-  await button(page, 'เข้าห้อง').click();
-  await see(page, 'ผู้เล่นในห้อง');
-}
+const { db, openWindow, createRoom, join, look, close, expectNoProblems } = await openTable();
 
 /** Opens the role card in every window, as the players would. */
 async function readRoles(players) {
@@ -110,7 +73,7 @@ async function playMatch(players, score, hostRoles) {
         await vote(insider, first.name);
         await see(master.page, 'ส่งแล้ว 2/3 คน');
         offset += 61_000;
-        server.db.setServerOffset(offset);
+        db.setServerOffset(offset);
         for (const { page } of players) await see(page, 'คะแนนเสมอ Insider รอด');
         score[insider.name] += 1;
       } else {
@@ -143,20 +106,14 @@ async function playMatch(players, score, hostRoles) {
 }
 
 try {
-  const phone = { width: 390, height: 844 };
   const players = [];
-  for (const [index, name] of NAMES.entries()) players.push(await openWindow(name, index === 3 ? { width: 1280, height: 800 } : phone));
+  for (const [index, name] of NAMES.entries()) players.push(await openWindow(name, index === 3 ? { width: 1280, height: 800 } : undefined));
   const host = players[0];
-
-  await host.page.goto(`${server.url}create?game=insider`);
-  await host.page.getByLabel('ชื่อผู้เล่น').fill(host.name);
-  await button(host.page, 'สร้างห้อง').click();
-  await see(host.page, 'ห้องพร้อมแล้ว');
-  const code = host.page.url().split('/').at(-1);
+  const code = await createRoom(host, 'insider');
   for (const player of players.slice(1)) await join(player, code);
 
   // Someone who will not play joins and is removed by the Host.
-  const guest = await openWindow('แขก', phone);
+  const guest = await openWindow('แขก');
   await join(guest, code);
   await button(host.page, 'ตั้งค่าและเริ่มเกม').click();
   await see(host.page, '5 คน × 1 วน = 5 รอบ');
@@ -171,15 +128,14 @@ try {
   while (hostRoles.size < 3) {
     assert.ok(matches < 6, `the Host never had every role: ${[...hostRoles].join(', ')}`);
     await button(host.page, 'เริ่มแมตช์').click();
-    server.db.setServerOffset(0);
+    db.setServerOffset(0);
     await playMatch(players, Object.fromEntries(NAMES.map((name) => [name, 0])), hostRoles);
     matches += 1;
     await button(host.page, 'เล่นแมตช์ใหม่').click();
     await see(host.page, 'เล่นกี่วน?');
   }
-  assert.deepEqual(problems, [], 'no errors in any browser console');
+  expectNoProblems();
   console.log(`PASS ${matches} match(es) of 4 rounds, 4 windows, Host was ${[...hostRoles].join(', ')}`);
 } finally {
-  await browser.close();
-  await server.close();
+  await close();
 }

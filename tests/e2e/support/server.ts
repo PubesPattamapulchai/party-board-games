@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { createServer, type ViteDevServer, type WebSocketClient } from 'vite';
-import type * as FakeFirebase from '../support/fakeFirebase';
+import type * as FakeFirebase from '../../support/fakeFirebase';
 
 type Fake = typeof FakeFirebase;
 
@@ -20,10 +20,10 @@ export interface PlaythroughServer {
   close(): Promise<void>;
 }
 
-const root = fileURLToPath(new URL('../..', import.meta.url));
+const root = fileURLToPath(new URL('../../..', import.meta.url));
 
 function answerCalls(server: ViteDevServer, fake: Fake): void {
-  const { asUser, fakeDb, firebaseDatabase, get, onValue, ref, set, update } = fake;
+  const { asUser, fakeDb, firebaseDatabase, get, onDisconnect, onValue, ref, set, update } = fake;
   const stops = new WeakMap<WebSocketClient, Map<number, () => void>>();
 
   const run = async (call: Call, client: WebSocketClient): Promise<Record<string, unknown>> => {
@@ -62,8 +62,14 @@ function answerCalls(server: ViteDevServer, fake: Fake): void {
         own.get(listenerId)?.();
         own.delete(listenerId);
         return {};
-      default:
+      case 'onDisconnect':
+        await asUser(call.uid, () => onDisconnect(target).set(call.value));
         return {};
+      case 'cancelOnDisconnect':
+        await asUser(call.uid, () => onDisconnect(target).cancel());
+        return {};
+      default:
+        throw new Error(`unknown call: ${call.op}`);
     }
   };
 
