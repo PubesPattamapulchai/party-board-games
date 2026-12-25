@@ -300,3 +300,5 @@
     grid-template-columns: 1fr;
   }
 }
+.spyfall-game__duration { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.spyfall-game__duration select { min-height: 44px; }

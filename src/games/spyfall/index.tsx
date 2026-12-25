@@ -8,7 +8,10 @@ import {
   submitSpyfallGuess,
   submitSpyfallVote,
 } from '../../shared/services/roomService';
+import { getServerNow } from '../../shared/services/serverClockService';
 import type { SpyfallPrivateState, SpyfallVote } from '../../shared/types/room';
+import { secureRandom } from '../../shared/utils/random';
+import { SPYFALL_DURATION_OPTIONS, SPYFALL_MINIMUM_PLAYERS } from './data/config';
 import { SPYFALL_LOCATIONS } from './data/locations';
 import {
   checkSpyfallEndCondition,
@@ -28,14 +31,6 @@ import type {
 import './styles.css';
 
 type BusyAction = 'start' | 'accuse' | 'vote' | 'guess' | 'finish' | null;
-
-const UINT32_RANGE = 0x1_0000_0000;
-
-function secureRandom(): number {
-  const values = new Uint32Array(1);
-  crypto.getRandomValues(values);
-  return (values[0] ?? 0) / UINT32_RANGE;
-}
 
 function normalizeError(error: unknown): Error {
   return error instanceof Error ? error : new Error('Spyfall action failed');
@@ -57,6 +52,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
   const [busyAction, setBusyAction] = useState<BusyAction>(null);
   const [error, setError] = useState<Error | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [durationSeconds, setDurationSeconds] = useState(room.state.durationSeconds);
   const resolvingGuessRef = useRef<string | null>(null);
 
   const currentPlayer = room.players[currentPlayerId];
@@ -117,7 +113,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
       return;
     }
 
-    const result = createSpyfallResult(room, resolution, Date.now());
+    const result = createSpyfallResult(room, resolution, await getServerNow());
     await finishSpyfallRound(room.code, room.state.roundId, result.state);
   }
 
@@ -143,18 +139,22 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
       return;
     }
 
-    const result = createSpyfallResult(room, resolution, Date.now());
-    void finishSpyfallRound(room.code, room.state.roundId, result.state).catch(
-      (resolutionError: unknown) => {
+    const { roundId } = room.state;
+    void getServerNow()
+      .then((now) =>
+        finishSpyfallRound(room.code, roundId, createSpyfallResult(room, resolution, now).state),
+      )
+      .catch((resolutionError: unknown) => {
         resolvingGuessRef.current = null;
         setError(normalizeError(resolutionError));
-      },
-    );
+      });
   }, [isHost, room]);
 
   const handleStartRound = (): void => {
     void runAction('start', async () => {
-      const plan = createSpyfallRound(room, SPYFALL_LOCATIONS, Date.now(), secureRandom);
+      const plan = createSpyfallRound(
+        room, SPYFALL_LOCATIONS, await getServerNow(), secureRandom, durationSeconds,
+      );
       await startGame(room.code, {
         gameType: 'spyfall',
         state: plan.state,
@@ -173,7 +173,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
     const playingState = room.state;
 
     void runAction('accuse', async () => {
-      const now = Date.now();
+      const now = await getServerNow();
       const state = createSpyfallAccusation(
         playingState,
         activeSuspectUid,
@@ -195,7 +195,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
         room.code,
         accusationState.accusationId,
         selectedVoteChoice,
-        Date.now(),
+        await getServerNow(),
       );
     });
   };
@@ -222,7 +222,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
       });
 
       if (resolution) {
-        const result = createSpyfallResult(room, resolution, Date.now());
+        const result = createSpyfallResult(room, resolution, await getServerNow());
         await finishSpyfallRound(room.code, accusationState.roundId, result.state);
         return;
       }
@@ -252,7 +252,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
     }
 
     void runAction('guess', async () => {
-      await submitSpyfallGuess(room.code, selectedGuess, roundId, Date.now());
+      await submitSpyfallGuess(room.code, selectedGuess, roundId, await getServerNow());
     });
   };
 
@@ -262,7 +262,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
     }
 
     void runAction('finish', async () => {
-      await finishFromEvent({ kind: 'timer', now: Date.now() });
+      await finishFromEvent({ kind: 'timer', now: await getServerNow() });
     });
   };
 
@@ -292,6 +292,31 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
         window.prompt('คัดลอกลิงก์ผู้เล่น', url.toString());
       });
   };
+
+  const missingPlayers = playerIds.length < SPYFALL_MINIMUM_PLAYERS;
+  const startControls = isHost ? (
+    <div className="spyfall-game__stack">
+      <label className="spyfall-game__duration">
+        เวลาต่อรอบ
+        <select
+          onChange={(event) => { setDurationSeconds(Number(event.currentTarget.value)); }}
+          value={durationSeconds}
+        >
+          {SPYFALL_DURATION_OPTIONS.map(({ seconds, label }) => (
+            <option key={seconds} value={seconds}>{label}</option>
+          ))}
+        </select>
+      </label>
+      {missingPlayers ? (
+        <div className="spyfall-game__status" role="status">
+          ต้องมีอย่างน้อย {SPYFALL_MINIMUM_PLAYERS} คน (ตอนนี้ {playerIds.length} คน)
+        </div>
+      ) : null}
+      <Button disabled={missingPlayers} loading={busyAction === 'start'} onClick={handleStartRound}>
+        {room.state.status === 'result' ? 'เริ่มรอบใหม่' : 'เริ่มรอบ'}
+      </Button>
+    </div>
+  ) : null;
 
   if (!currentPlayer) {
     return <div className="spyfall-game__error">ไม่พบผู้เล่นปัจจุบันในห้องนี้</div>;
@@ -465,23 +490,11 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
           {room.state.status === 'result' ? (
             <section className="spyfall-game__result spyfall-game__stack">
               <strong>{room.state.resultText}</strong>
-              {isHost ? (
-                <Button onClick={handleStartRound} loading={busyAction === 'start'}>
-                  เริ่มรอบใหม่
-                </Button>
-              ) : null}
+              {startControls}
             </section>
           ) : null}
 
-          {room.state.status === 'lobby' && isHost ? (
-            <Button
-              disabled={false}
-              loading={busyAction === 'start'}
-              onClick={handleStartRound}
-            >
-              เริ่มรอบ ({String(room.state.durationSeconds / 60)} นาที)
-            </Button>
-          ) : null}
+          {room.state.status === 'lobby' ? startControls : null}
         </section>
 
         <aside className="spyfall-game__panel spyfall-game__stack">

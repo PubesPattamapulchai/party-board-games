@@ -21,7 +21,7 @@
           }
         },
         "hostSecret": { ".read": "auth != null && root.child('rooms').child($roomCode).child('hostUid').val() == auth.uid" },
-        "spyGuess": { ".read": "auth != null" },
+        "spyGuess": { ".read": "auth != null", ".write": "auth != null && !data.exists() && newData.child('uid').val() == auth.uid && newData.child('location').isString() && root.child('rooms').child($roomCode).child('state/status').val() == 'playing' && now < root.child('rooms').child($roomCode).child('state/endsAt').val() && newData.child('roundId').val() == root.child('rooms').child($roomCode).child('state/roundId').val() && root.child('rooms').child($roomCode).child('private').child(auth.uid).child('isSpy').val() == true && root.child('rooms').child($roomCode).child('private').child(auth.uid).child('roundId').val() == root.child('rooms').child($roomCode).child('state/roundId').val()" },
         "spyVotes": {
           "$accusationId": {
             "$uid": { ".read": "auth != null && auth.uid == $uid", ".write": "auth != null && auth.uid == $uid && !data.exists()" }

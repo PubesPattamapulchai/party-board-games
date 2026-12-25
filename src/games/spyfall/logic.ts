@@ -1,4 +1,5 @@
 import { shuffle, type RandomSource } from '../../shared/utils/shuffle';
+import { SPYFALL_MINIMUM_PLAYERS } from './data/config';
 import type {
   PlayerId,
   SpyfallAccusationState,
@@ -121,13 +122,18 @@ export function createSpyfallRound(
   locations: readonly SpyfallLocation[],
   now: number,
   random: RandomSource,
+  durationSeconds = room.state.durationSeconds,
 ): SpyfallRoundPlan {
+  const playerIds = Object.keys(room.players);
+  if (playerIds.length < SPYFALL_MINIMUM_PLAYERS) {
+    throw new RangeError(`ต้องมีผู้เล่นอย่างน้อย ${String(SPYFALL_MINIMUM_PLAYERS)} คน`);
+  }
+
   const location = selectSpyfallLocation(locations, random);
   const roundNumber = room.state.roundNumber + 1;
   const roundId = createRoundId(now, random);
-  const durationSeconds = room.state.durationSeconds;
   const { spyUid, privateState } = assignSpyfallRoles(
-    Object.keys(room.players),
+    playerIds,
     location,
     roundId,
     roundNumber,
