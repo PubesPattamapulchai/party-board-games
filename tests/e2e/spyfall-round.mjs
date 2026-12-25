@@ -50,6 +50,10 @@ try {
       await button(spy.page, 'กดค้างไม่ถนัด เปิดค้างไว้').click();
       await look([spy], 'spyfall-guess');
       await spy.page.locator('.game__location').first().click();
+      await button(spy.page, 'ยืนยันคำตอบ').scrollIntoViewIfNeeded();
+      const close = await spy.page.locator('.modal__header button').boundingBox();
+      assert.ok(close && close.y >= 0, 'the Spy can close the card at any scroll position');
+      if (process.env.E2E_SHOTS) await spy.page.screenshot({ path: `${process.env.E2E_SHOTS}/spyfall-guess-scrolled.png` });
       await button(spy.page, 'ยืนยันคำตอบ').click();
       for (const { page } of players) await see(page, /Spy เดา(ถูก|ผิด)/u);
       guessed = true;

@@ -29,7 +29,7 @@
 :is(.game__hint, .game__deck small, .game__host-tools small) { color: var(--muted); }
 .game__winner { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
 .game__facts { display: flex; flex-wrap: wrap; gap: .6rem; }
-.game__facts p { flex: 1 1 9rem; padding: .5rem .8rem; border: var(--line); border-radius: 1.4rem 1.4rem 1.4rem 4px; font-family: var(--speech); }
+.game__facts p { flex: 1 1 9rem; padding: .5rem .8rem; border: var(--line); border-radius: 1.6rem; font-family: var(--speech); }
 .game__facts strong { display: block; font: 700 1.35rem/1.3 var(--display); overflow-wrap: anywhere; }
 .game__phase, .game__result, .game__vote, .game__guess, .game__winner { animation: slam .4s cubic-bezier(.16, 1, .3, 1); }
 .game__phase h2 { font-size: 1.75rem; }
@@ -53,6 +53,9 @@
 .game__warning, .game__error { background: #ffb3a8; }
 .game__error { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(70rem, 100%); margin: 0 auto 1rem; color: var(--ink); }
 .game__panel--night { color: var(--paper); background: #26357f; }
+/* Every phone looks alike at night, whether its owner sleeps or acts. */
+.game__panel--night .game__target:not(.game__target--selected) { color: var(--paper); background: #33459f; }
+.game__chat div { color: var(--ink); }
 .game__sleep { display: grid; min-height: 14rem; padding: 1.5rem 1rem; place-items: center; border: var(--line); border-radius: 4px; background: #0b1238; text-align: center; }
 .game__sleep h2 { font: 600 1.9rem/1.45 var(--speech); }
 .game__guess { width: 100%; }
@@ -75,13 +78,13 @@
 .game__role-list li > div { display: flex; gap: .3rem; }
 
 /* Suspects are portraits; the chosen one gets the ink. */
-.game__suspects, .game__targets { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); gap: .6rem; }
+.game__suspects, .game__targets { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); gap: .6rem; }
 .game__suspect, .game__target {
   display: grid; justify-items: center; gap: .3rem; min-width: 0; padding: .6rem .3rem; overflow-wrap: anywhere; border: var(--line); border-radius: 4px;
   background: #fff8d2; font-weight: 700; line-height: 1.25; transition: background-color .15s ease-out, transform .25s cubic-bezier(.16, 1, .3, 1);
 }
-:is(.game__suspect, .game__target) .avatar { width: 4.4rem; height: 4.4rem; }
-@media (hover: hover) { :is(.game__suspect, .game__target):hover:not(:disabled) { background: var(--yellow); } }
+:is(.game__suspect, .game__target) .avatar { width: 5rem; height: 5rem; }
+@media (hover: hover) { .game :is(.game__suspect, .game__target):is(button):not([class*='--selected']):hover:not(:disabled) { color: var(--ink); background: var(--yellow); } }
 :is(.game__suspect--selected, .game__target--selected) { color: var(--paper); background: var(--red); transform: rotate(-2deg) scale(1.04); }
 @media (hover: hover) { :is(.game__suspect--selected, .game__target--selected):hover:not(:disabled) { background: var(--red); } }
 :is(.game__suspect, .game__target):disabled { opacity: .5; cursor: not-allowed; }
@@ -92,9 +95,9 @@
 @media (hover: hover) { .game__location:hover:not(:disabled) { background: var(--yellow); } }
 .game__location--selected, .game__location--selected:hover:not(:disabled) { color: var(--paper); background: var(--red); }
 .game__location:disabled { opacity: .5; cursor: not-allowed; }
-.game__pack { display: grid; gap: .6rem; padding: .9rem; border: var(--line); border-radius: 4px; background: #e6d6f7; }
+.game__pack { display: grid; gap: .6rem; padding: .9rem; border: var(--line); border-radius: 4px; background: #0b1238; }
 .game__chat { display: grid; gap: .4rem; font-family: var(--speech); }
-.game__chat div { justify-self: start; padding: .35rem .8rem; border: 2px solid var(--ink); border-radius: 1rem 1rem 1rem 3px; background: var(--paper); }
+.game__chat div { justify-self: start; padding: .35rem .8rem; border: 2px solid var(--ink); border-radius: 1.6rem; background: var(--paper); }
 .game__signals { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-weight: 700; }
 
 /* Splash panels: the only place everything gets loud. */
@@ -137,7 +140,7 @@
 
 .game__secret { display: grid; justify-items: center; gap: .5rem; text-align: center; }
 .game__secret > strong, .game__secret > h2 { font: italic 900 2.5rem/1.1 var(--display); color: var(--red); overflow-wrap: anywhere; }
-.game__word { display: grid; margin-top: .5rem; padding: .7rem 1.4rem; border: var(--line-bold); border-radius: 1.6rem 1.6rem 1.6rem 4px; background: var(--paper); }
+.game__word { display: grid; margin-top: .5rem; padding: .7rem 1.4rem; border: var(--line-bold); border-radius: 1.6rem; background: var(--paper); }
 .game__word strong { font: 700 2rem/1.25 var(--display); }
 .game__no-secret { margin-top: .5rem; padding: .7rem 1.2rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
 .game__deaths { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; padding: .7rem .9rem; border: var(--line); border-radius: 4px; color: var(--paper); background: var(--ink); font-weight: 700; }
@@ -146,6 +149,9 @@
   .game__grid { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; }
   .game__grid > :only-child { grid-column: 1 / -1; width: min(46rem, 100%); margin-inline: auto; }
   .game__panel { padding: 1.6rem; }
+  .game__suspects, .game__targets { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  :is(.game__suspect, .game__target) { padding-block: 1rem; font-size: 1.15rem; }
+  :is(.game__suspect, .game__target) .avatar { width: 7.5rem; height: 7.5rem; }
   .game__header .lettering { font-size: 3.6rem; }
-  .splash { min-height: 21rem; margin: -1.6rem -1.6rem 0; }
+  .splash:not(.splash--dawn) { min-height: 21rem; margin: -1.6rem -1.6rem 0; }
 }

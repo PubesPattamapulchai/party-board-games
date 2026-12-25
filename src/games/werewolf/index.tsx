@@ -254,7 +254,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
       {error ? <div className="game__error" role="alert">{error.message}</div> : null}
 
       <div className="game__grid">
-        <section className={`game__panel game__stack${room.state.phase === 'night' && !activeTurn ? ' game__panel--night' : ''}`}>
+        <section className={`game__panel game__stack${room.state.phase === 'night' ? ' game__panel--night' : ''}`}>
           {room.state.phase === 'lobby' ? (
             <section className="game__stack">
               <h2>จัดชุดบทบาท</h2>

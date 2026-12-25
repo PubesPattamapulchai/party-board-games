@@ -1,0 +1,869 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T13:25:58.035Z",
+  "title": "Design System: Party Board Games",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17120f",
+        "tonalRamp": [
+          "oklch(15% 0.004 52.8)",
+          "oklch(27% 0.007 52.8)",
+          "oklch(38% 0.009 52.8)",
+          "oklch(50% 0.010 52.8)",
+          "oklch(62% 0.009 52.8)",
+          "oklch(73% 0.007 52.8)",
+          "oklch(84% 0.004 52.8)",
+          "oklch(95% 0.002 52.8)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(62% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "yellow": {
+        "role": "primary",
+        "displayName": "Caption Yellow",
+        "canonical": "#ffd400",
+        "tonalRamp": [
+          "oklch(15% 0.063 94.0)",
+          "oklch(27% 0.117 94.0)",
+          "oklch(38% 0.163 94.0)",
+          "oklch(50% 0.181 94.0)",
+          "oklch(62% 0.163 94.0)",
+          "oklch(73% 0.117 94.0)",
+          "oklch(84% 0.072 94.0)",
+          "oklch(95% 0.033 94.0)"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Cover Red",
+        "canonical": "#d90f1b",
+        "tonalRamp": [
+          "oklch(15% 0.078 27.1)",
+          "oklch(27% 0.145 27.1)",
+          "oklch(38% 0.201 27.1)",
+          "oklch(50% 0.223 27.1)",
+          "oklch(62% 0.201 27.1)",
+          "oklch(73% 0.145 27.1)",
+          "oklch(84% 0.089 27.1)",
+          "oklch(95% 0.040 27.1)"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Newsprint Blue",
+        "canonical": "#1296db",
+        "tonalRamp": [
+          "oklch(15% 0.050 240.3)",
+          "oklch(27% 0.094 240.3)",
+          "oklch(38% 0.130 240.3)",
+          "oklch(50% 0.144 240.3)",
+          "oklch(62% 0.130 240.3)",
+          "oklch(73% 0.094 240.3)",
+          "oklch(84% 0.058 240.3)",
+          "oklch(95% 0.026 240.3)"
+        ]
+      },
+      "indigo": {
+        "role": "secondary",
+        "displayName": "Midnight Indigo",
+        "canonical": "#1c2a72",
+        "tonalRamp": [
+          "oklch(15% 0.044 269.6)",
+          "oklch(27% 0.081 269.6)",
+          "oklch(38% 0.112 269.6)",
+          "oklch(50% 0.125 269.6)",
+          "oklch(62% 0.112 269.6)",
+          "oklch(73% 0.081 269.6)",
+          "oklch(84% 0.050 269.6)",
+          "oklch(95% 0.022 269.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#5b5048",
+        "tonalRamp": [
+          "oklch(15% 0.007 58.2)",
+          "oklch(27% 0.013 58.2)",
+          "oklch(38% 0.018 58.2)",
+          "oklch(50% 0.020 58.2)",
+          "oklch(62% 0.018 58.2)",
+          "oklch(73% 0.013 58.2)",
+          "oklch(84% 0.008 58.2)",
+          "oklch(95% 0.004 58.2)"
+        ]
+      },
+      "night": {
+        "role": "tertiary",
+        "displayName": "Night",
+        "canonical": "#111a4a",
+        "tonalRamp": [
+          "oklch(15% 0.031 270.3)",
+          "oklch(27% 0.058 270.3)",
+          "oklch(38% 0.081 270.3)",
+          "oklch(50% 0.090 270.3)",
+          "oklch(62% 0.081 270.3)",
+          "oklch(73% 0.058 270.3)",
+          "oklch(84% 0.036 270.3)",
+          "oklch(95% 0.016 270.3)"
+        ]
+      },
+      "wolf-purple": {
+        "role": "tertiary",
+        "displayName": "Wolf Purple",
+        "canonical": "#5a2d83",
+        "tonalRamp": [
+          "oklch(15% 0.049 304.9)",
+          "oklch(27% 0.091 304.9)",
+          "oklch(38% 0.126 304.9)",
+          "oklch(50% 0.140 304.9)",
+          "oklch(62% 0.126 304.9)",
+          "oklch(73% 0.091 304.9)",
+          "oklch(84% 0.056 304.9)",
+          "oklch(95% 0.025 304.9)"
+        ]
+      },
+      "dawn-orange": {
+        "role": "tertiary",
+        "displayName": "Dawn Orange",
+        "canonical": "#ffab1f",
+        "tonalRamp": [
+          "oklch(15% 0.058 72.4)",
+          "oklch(27% 0.108 72.4)",
+          "oklch(38% 0.149 72.4)",
+          "oklch(50% 0.165 72.4)",
+          "oklch(62% 0.149 72.4)",
+          "oklch(73% 0.108 72.4)",
+          "oklch(84% 0.066 72.4)",
+          "oklch(95% 0.030 72.4)"
+        ]
+      },
+      "monster-green": {
+        "role": "tertiary",
+        "displayName": "Monster Green",
+        "canonical": "#8dff62",
+        "tonalRamp": [
+          "oklch(15% 0.077 138.2)",
+          "oklch(27% 0.143 138.2)",
+          "oklch(38% 0.198 138.2)",
+          "oklch(50% 0.220 138.2)",
+          "oklch(62% 0.198 138.2)",
+          "oklch(73% 0.143 138.2)",
+          "oklch(84% 0.088 138.2)",
+          "oklch(95% 0.040 138.2)"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#fff8d2",
+        "tonalRamp": [
+          "oklch(15% 0.017 98.6)",
+          "oklch(27% 0.032 98.6)",
+          "oklch(38% 0.045 98.6)",
+          "oklch(50% 0.050 98.6)",
+          "oklch(62% 0.045 98.6)",
+          "oklch(73% 0.032 98.6)",
+          "oklch(84% 0.020 98.6)",
+          "oklch(95% 0.009 98.6)"
+        ]
+      },
+      "red-pressed": {
+        "role": "state",
+        "displayName": "Red Pressed",
+        "canonical": "#ab0711",
+        "tonalRamp": [
+          "oklch(15% 0.066 27.3)",
+          "oklch(27% 0.122 27.3)",
+          "oklch(38% 0.169 27.3)",
+          "oklch(50% 0.188 27.3)",
+          "oklch(62% 0.169 27.3)",
+          "oklch(73% 0.122 27.3)",
+          "oklch(84% 0.075 27.3)",
+          "oklch(95% 0.034 27.3)"
+        ]
+      },
+      "ink-soft": {
+        "role": "state",
+        "displayName": "Ink Soft",
+        "canonical": "#4a3d35",
+        "tonalRamp": [
+          "oklch(15% 0.008 53.4)",
+          "oklch(27% 0.015 53.4)",
+          "oklch(38% 0.020 53.4)",
+          "oklch(50% 0.023 53.4)",
+          "oklch(62% 0.020 53.4)",
+          "oklch(73% 0.015 53.4)",
+          "oklch(84% 0.009 53.4)",
+          "oklch(95% 0.004 53.4)"
+        ]
+      },
+      "alert-pink": {
+        "role": "state",
+        "displayName": "Alert Pink",
+        "canonical": "#ffb3a8",
+        "tonalRamp": [
+          "oklch(15% 0.032 28.3)",
+          "oklch(27% 0.059 28.3)",
+          "oklch(38% 0.082 28.3)",
+          "oklch(50% 0.091 28.3)",
+          "oklch(62% 0.082 28.3)",
+          "oklch(73% 0.059 28.3)",
+          "oklch(84% 0.036 28.3)",
+          "oklch(95% 0.016 28.3)"
+        ]
+      },
+      "gain-green": {
+        "role": "state",
+        "displayName": "Gain Green",
+        "canonical": "#b9f5c8",
+        "tonalRamp": [
+          "oklch(15% 0.030 152.2)",
+          "oklch(27% 0.056 152.2)",
+          "oklch(38% 0.078 152.2)",
+          "oklch(50% 0.086 152.2)",
+          "oklch(62% 0.078 152.2)",
+          "oklch(73% 0.056 152.2)",
+          "oklch(84% 0.034 152.2)",
+          "oklch(95% 0.016 152.2)"
+        ]
+      },
+      "loser-blue": {
+        "role": "state",
+        "displayName": "Loser Blue",
+        "canonical": "#bfe9ff",
+        "tonalRamp": [
+          "oklch(15% 0.019 230.9)",
+          "oklch(27% 0.034 230.9)",
+          "oklch(38% 0.048 230.9)",
+          "oklch(50% 0.053 230.9)",
+          "oklch(62% 0.048 230.9)",
+          "oklch(73% 0.034 230.9)",
+          "oklch(84% 0.021 230.9)",
+          "oklch(95% 0.010 230.9)"
+        ]
+      },
+      "burst-blue": {
+        "role": "state",
+        "displayName": "Burst Blue",
+        "canonical": "#5cc8ff",
+        "tonalRamp": [
+          "oklch(15% 0.044 233.7)",
+          "oklch(27% 0.082 233.7)",
+          "oklch(38% 0.113 233.7)",
+          "oklch(50% 0.126 233.7)",
+          "oklch(62% 0.113 233.7)",
+          "oklch(73% 0.082 233.7)",
+          "oklch(84% 0.050 233.7)",
+          "oklch(95% 0.023 233.7)"
+        ]
+      },
+      "night-panel": {
+        "role": "state",
+        "displayName": "Night Panel",
+        "canonical": "#26357f",
+        "tonalRamp": [
+          "oklch(15% 0.044 270.3)",
+          "oklch(27% 0.082 270.3)",
+          "oklch(38% 0.113 270.3)",
+          "oklch(50% 0.126 270.3)",
+          "oklch(62% 0.113 270.3)",
+          "oklch(73% 0.082 270.3)",
+          "oklch(84% 0.050 270.3)",
+          "oklch(95% 0.023 270.3)"
+        ]
+      },
+      "night-well": {
+        "role": "state",
+        "displayName": "Night Well",
+        "canonical": "#0b1238",
+        "tonalRamp": [
+          "oklch(15% 0.026 270.5)",
+          "oklch(27% 0.048 270.5)",
+          "oklch(38% 0.067 270.5)",
+          "oklch(50% 0.074 270.5)",
+          "oklch(62% 0.067 270.5)",
+          "oklch(73% 0.048 270.5)",
+          "oklch(84% 0.030 270.5)",
+          "oklch(95% 0.013 270.5)"
+        ]
+      },
+      "dawn-sky": {
+        "role": "state",
+        "displayName": "Dawn Sky",
+        "canonical": "#ff8a3c",
+        "tonalRamp": [
+          "oklch(15% 0.059 50.8)",
+          "oklch(27% 0.109 50.8)",
+          "oklch(38% 0.150 50.8)",
+          "oklch(50% 0.167 50.8)",
+          "oklch(62% 0.150 50.8)",
+          "oklch(73% 0.109 50.8)",
+          "oklch(84% 0.067 50.8)",
+          "oklch(95% 0.030 50.8)"
+        ]
+      },
+      "dawn-sun": {
+        "role": "state",
+        "displayName": "Dawn Sun",
+        "canonical": "#fff3b0",
+        "tonalRamp": [
+          "oklch(15% 0.030 99.2)",
+          "oklch(27% 0.056 99.2)",
+          "oklch(38% 0.077 99.2)",
+          "oklch(50% 0.086 99.2)",
+          "oklch(62% 0.077 99.2)",
+          "oklch(73% 0.056 99.2)",
+          "oklch(84% 0.034 99.2)",
+          "oklch(95% 0.015 99.2)"
+        ]
+      },
+      "online": {
+        "role": "state",
+        "displayName": "Online",
+        "canonical": "#3ddc6e",
+        "tonalRamp": [
+          "oklch(15% 0.070 149.1)",
+          "oklch(27% 0.130 149.1)",
+          "oklch(38% 0.180 149.1)",
+          "oklch(50% 0.200 149.1)",
+          "oklch(62% 0.180 149.1)",
+          "oklch(73% 0.130 149.1)",
+          "oklch(84% 0.080 149.1)",
+          "oklch(95% 0.036 149.1)"
+        ]
+      },
+      "offline": {
+        "role": "state",
+        "displayName": "Offline",
+        "canonical": "#b9b1a8",
+        "tonalRamp": [
+          "oklch(15% 0.005 70.8)",
+          "oklch(27% 0.010 70.8)",
+          "oklch(38% 0.014 70.8)",
+          "oklch(50% 0.016 70.8)",
+          "oklch(62% 0.014 70.8)",
+          "oklch(73% 0.010 70.8)",
+          "oklch(84% 0.006 70.8)",
+          "oklch(95% 0.003 70.8)"
+        ]
+      },
+      "disabled-bg": {
+        "role": "state",
+        "displayName": "Disabled Bg",
+        "canonical": "#ddd8d1",
+        "tonalRamp": [
+          "oklch(15% 0.004 76.6)",
+          "oklch(27% 0.007 76.6)",
+          "oklch(38% 0.010 76.6)",
+          "oklch(50% 0.011 76.6)",
+          "oklch(62% 0.010 76.6)",
+          "oklch(73% 0.007 76.6)",
+          "oklch(84% 0.004 76.6)",
+          "oklch(95% 0.002 76.6)"
+        ]
+      },
+      "disabled-text": {
+        "role": "state",
+        "displayName": "Disabled Text",
+        "canonical": "#6b625b",
+        "tonalRamp": [
+          "oklch(15% 0.006 60.3)",
+          "oklch(27% 0.010 60.3)",
+          "oklch(38% 0.014 60.3)",
+          "oklch(50% 0.016 60.3)",
+          "oklch(62% 0.014 60.3)",
+          "oklch(73% 0.010 60.3)",
+          "oklch(84% 0.006 60.3)",
+          "oklch(95% 0.003 60.3)"
+        ]
+      },
+      "disabled-border": {
+        "role": "state",
+        "displayName": "Disabled Border",
+        "canonical": "#8d857d",
+        "tonalRamp": [
+          "oklch(15% 0.005 67.5)",
+          "oklch(27% 0.010 67.5)",
+          "oklch(38% 0.014 67.5)",
+          "oklch(50% 0.015 67.5)",
+          "oklch(62% 0.014 67.5)",
+          "oklch(73% 0.010 67.5)",
+          "oklch(84% 0.006 67.5)",
+          "oklch(95% 0.003 67.5)"
+        ]
+      },
+      "dead": {
+        "role": "state",
+        "displayName": "Dead",
+        "canonical": "#c9c3bb",
+        "tonalRamp": [
+          "oklch(15% 0.005 75.3)",
+          "oklch(27% 0.008 75.3)",
+          "oklch(38% 0.012 75.3)",
+          "oklch(50% 0.013 75.3)",
+          "oklch(62% 0.012 75.3)",
+          "oklch(73% 0.008 75.3)",
+          "oklch(84% 0.005 75.3)",
+          "oklch(95% 0.002 75.3)"
+        ]
+      },
+      "placeholder": {
+        "role": "state",
+        "displayName": "Placeholder",
+        "canonical": "#6f6348",
+        "tonalRamp": [
+          "oklch(15% 0.015 86.8)",
+          "oklch(27% 0.028 86.8)",
+          "oklch(38% 0.039 86.8)",
+          "oklch(50% 0.043 86.8)",
+          "oklch(62% 0.039 86.8)",
+          "oklch(73% 0.028 86.8)",
+          "oklch(84% 0.017 86.8)",
+          "oklch(95% 0.008 86.8)"
+        ]
+      },
+      "screen-yellow": {
+        "role": "dot-screen",
+        "displayName": "Screen Yellow",
+        "canonical": "#ff9d00",
+        "tonalRamp": [
+          "oklch(15% 0.060 66.6)",
+          "oklch(27% 0.112 66.6)",
+          "oklch(38% 0.155 66.6)",
+          "oklch(50% 0.173 66.6)",
+          "oklch(62% 0.155 66.6)",
+          "oklch(73% 0.112 66.6)",
+          "oklch(84% 0.069 66.6)",
+          "oklch(95% 0.031 66.6)"
+        ]
+      },
+      "screen-blue": {
+        "role": "dot-screen",
+        "displayName": "Screen Blue",
+        "canonical": "#0b6fb0",
+        "tonalRamp": [
+          "oklch(15% 0.046 245.8)",
+          "oklch(27% 0.085 245.8)",
+          "oklch(38% 0.117 245.8)",
+          "oklch(50% 0.130 245.8)",
+          "oklch(62% 0.117 245.8)",
+          "oklch(73% 0.085 245.8)",
+          "oklch(84% 0.052 245.8)",
+          "oklch(95% 0.023 245.8)"
+        ]
+      },
+      "screen-red": {
+        "role": "dot-screen",
+        "displayName": "Screen Red",
+        "canonical": "#9d0610",
+        "tonalRamp": [
+          "oklch(15% 0.062 27.1)",
+          "oklch(27% 0.114 27.1)",
+          "oklch(38% 0.159 27.1)",
+          "oklch(50% 0.176 27.1)",
+          "oklch(62% 0.159 27.1)",
+          "oklch(73% 0.114 27.1)",
+          "oklch(84% 0.070 27.1)",
+          "oklch(95% 0.032 27.1)"
+        ]
+      },
+      "screen-indigo": {
+        "role": "dot-screen",
+        "displayName": "Screen Indigo",
+        "canonical": "#3f54bd",
+        "tonalRamp": [
+          "oklch(15% 0.058 270.5)",
+          "oklch(27% 0.108 270.5)",
+          "oklch(38% 0.150 270.5)",
+          "oklch(50% 0.166 270.5)",
+          "oklch(62% 0.150 270.5)",
+          "oklch(73% 0.108 270.5)",
+          "oklch(84% 0.066 270.5)",
+          "oklch(95% 0.030 270.5)"
+        ]
+      },
+      "screen-night": {
+        "role": "dot-screen",
+        "displayName": "Screen Night",
+        "canonical": "#33459f",
+        "tonalRamp": [
+          "oklch(15% 0.051 270.5)",
+          "oklch(27% 0.096 270.5)",
+          "oklch(38% 0.132 270.5)",
+          "oklch(50% 0.147 270.5)",
+          "oklch(62% 0.132 270.5)",
+          "oklch(73% 0.096 270.5)",
+          "oklch(84% 0.059 270.5)",
+          "oklch(95% 0.026 270.5)"
+        ]
+      },
+      "screen-purple": {
+        "role": "dot-screen",
+        "displayName": "Screen Purple",
+        "canonical": "#8a4fc0",
+        "tonalRamp": [
+          "oklch(15% 0.061 305.5)",
+          "oklch(27% 0.113 305.5)",
+          "oklch(38% 0.156 305.5)",
+          "oklch(50% 0.174 305.5)",
+          "oklch(62% 0.156 305.5)",
+          "oklch(73% 0.113 305.5)",
+          "oklch(84% 0.069 305.5)",
+          "oklch(95% 0.031 305.5)"
+        ]
+      },
+      "screen-orange": {
+        "role": "dot-screen",
+        "displayName": "Screen Orange",
+        "canonical": "#e57a00",
+        "tonalRamp": [
+          "oklch(15% 0.058 56.7)",
+          "oklch(27% 0.108 56.7)",
+          "oklch(38% 0.150 56.7)",
+          "oklch(50% 0.167 56.7)",
+          "oklch(62% 0.150 56.7)",
+          "oklch(73% 0.108 56.7)",
+          "oklch(84% 0.067 56.7)",
+          "oklch(95% 0.030 56.7)"
+        ]
+      },
+      "screen-mask": {
+        "role": "dot-screen",
+        "displayName": "Screen Mask",
+        "canonical": "#000",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(62% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "masthead": {
+        "displayName": "Masthead",
+        "purpose": "the site name on Home. From 48rem it is clamp(4rem, 7.4vw, 6rem)."
+      },
+      "lettering": {
+        "displayName": "Lettering",
+        "purpose": "the game title above a game. From 60rem it is 3.6rem."
+      },
+      "cover-title": {
+        "displayName": "Cover Title",
+        "purpose": "titles on Home covers, 3rem from 48rem. The lead Werewolf cover uses 3.4rem, then clamp(3.6rem, 6vw, 5rem)."
+      },
+      "banner-title": {
+        "displayName": "Banner Title",
+        "purpose": "titles on the create and lobby cover strips."
+      },
+      "splash-lettering": {
+        "displayName": "Splash Lettering",
+        "purpose": "reveals and results in Thai, held to 68% of the panel width. A lead-in line is .55em."
+      },
+      "modal-title": {
+        "displayName": "Modal Title",
+        "purpose": "modal title bars. The morning news line uses the same size."
+      },
+      "count": {
+        "displayName": "Count",
+        "purpose": "how many votes are in, in Insider voting."
+      },
+      "sleep": {
+        "displayName": "Sleep",
+        "purpose": "the message to a sleeping Werewolf player."
+      },
+      "timer": {
+        "displayName": "Timer",
+        "purpose": "fills the panel width and is centered."
+      },
+      "secret-role": {
+        "displayName": "Secret Role",
+        "purpose": "the role or place on the open card, in red with no outline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "page headings and Insider phase headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "other headings in game panels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "instructions and descriptions. Button and caption text uses 700."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "player counts on covers and the Host and dead tags. This is the smallest size set in the stylesheets."
+      },
+      "speech": {
+        "displayName": "Speech",
+        "purpose": "a speaker's instruction. Smaller voices (waiting, loading, the cover line, facts and wolf chat) run from 1rem to 1.15rem."
+      },
+      "masthead-wide": {
+        "displayName": "Masthead, wide",
+        "purpose": "The site name from 48rem."
+      },
+      "game-title-wide": {
+        "displayName": "Game Title, wide",
+        "purpose": "The in-game title from 60rem."
+      },
+      "lead-cover-title-wide": {
+        "displayName": "Lead Cover Title, wide",
+        "purpose": "The Werewolf cover title from 48rem."
+      }
+    },
+    "shadows": [
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px #fff",
+        "purpose": "Keyboard focus only, with a 4px ink outline offset by 3px."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-slam",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Slam, card opening, portrait selection and cover hover."
+      },
+      {
+        "name": "slam",
+        "value": ".4s cubic-bezier(.16, 1, .3, 1), from opacity .4, scale(1.14) rotate(-2.5deg)",
+        "purpose": "Arrival of phases, results, modals and cast frames."
+      },
+      {
+        "name": "slam-splash",
+        "value": ".55s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Arrival of a splash panel."
+      },
+      {
+        "name": "secret-open",
+        "value": "clip-path .5s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Card opening while held."
+      },
+      {
+        "name": "secret-close",
+        "value": "clip-path .22s ease-in",
+        "purpose": "Card closing on release."
+      },
+      {
+        "name": "shake",
+        "value": ".5s linear infinite",
+        "purpose": "Timer with 10 seconds or less."
+      },
+      {
+        "name": "waiting",
+        "value": "1.4s steps(4, end) infinite",
+        "purpose": "Waiting dots in the lobby."
+      },
+      {
+        "name": "hop",
+        "value": ".7s ease-out infinite alternate",
+        "purpose": "Loading dot."
+      },
+      {
+        "name": "control",
+        "value": ".15s ease-out",
+        "purpose": "Button color and press."
+      },
+      {
+        "name": "reduced-motion",
+        "value": ".01ms, one iteration",
+        "purpose": "All transitions and animations under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow-max",
+        "value": "22rem"
+      },
+      {
+        "name": "wide",
+        "value": "48rem"
+      },
+      {
+        "name": "game-wide",
+        "value": "60rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action in a panel.",
+      "html": "<button class=\"ds-btn-primary\">สร้างห้อง</button>",
+      "css": ".ds-btn-primary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.1rem;padding:.5rem 1.15rem;border:3px solid var(--ink);border-radius:8px;color:var(--paper);background:var(--red);font:700 1rem/1.25 Kanit,sans-serif;cursor:pointer;transition:background-color .15s ease-out,transform .15s ease-out}@media (hover:hover){.ds-btn-primary:hover:not(:disabled){background:#ab0711}}.ds-btn-primary:active:not(:disabled){transform:scale(.97)}.ds-btn-primary:disabled{color:#6b625b;border-color:#8d857d;background:#ddd8d1;cursor:not-allowed}.ds-btn-primary:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Copy, share, close and other side actions. The ghost variant looks the same.",
+      "html": "<button class=\"ds-btn-secondary\">คัดลอกรหัส</button>",
+      "css": ".ds-btn-secondary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.1rem;padding:.5rem 1.15rem;border:3px solid var(--ink);border-radius:8px;color:var(--ink);background:var(--paper);font:700 1rem/1.25 Kanit,sans-serif;cursor:pointer;transition:background-color .15s ease-out,transform .15s ease-out}@media (hover:hover){.ds-btn-secondary:hover:not(:disabled){background:var(--yellow)}}.ds-btn-secondary:active:not(:disabled){transform:scale(.97)}.ds-btn-secondary:disabled{color:#6b625b;border-color:#8d857d;background:#ddd8d1;cursor:not-allowed}.ds-btn-secondary:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Accusing or eliminating a player.",
+      "html": "<button class=\"ds-btn-danger\">กล่าวหา Spy</button>",
+      "css": ".ds-btn-danger{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.1rem;padding:.5rem 1.15rem;border:3px solid var(--ink);border-radius:8px;color:var(--paper);background:var(--ink);font:700 1rem/1.25 Kanit,sans-serif;cursor:pointer;transition:background-color .15s ease-out,transform .15s ease-out}@media (hover:hover){.ds-btn-danger:hover:not(:disabled){background:#4a3d35}}.ds-btn-danger:active:not(:disabled){transform:scale(.97)}.ds-btn-danger:disabled{color:#6b625b;border-color:#8d857d;background:#ddd8d1;cursor:not-allowed}.ds-btn-danger:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Cream field with a bold label above.",
+      "html": "<label class=\"ds-field\">ชื่อผู้เล่น<input class=\"ds-input\" placeholder=\"เช่น Ploy\"></label>",
+      "css": ".ds-field{display:grid;gap:.35rem;color:var(--ink);font:700 1rem/1.55 Kanit,sans-serif}.ds-input{box-sizing:border-box;width:100%;min-height:3.1rem;padding:.5rem .8rem;border:3px solid var(--ink);border-radius:8px;color:var(--ink);background:#fff8d2;font:500 1rem/1.55 Kanit,sans-serif;caret-color:var(--red)}.ds-input::placeholder{color:#6f6348;opacity:1}.ds-input:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}"
+    },
+    {
+      "name": "Caption Box",
+      "kind": "custom",
+      "refersTo": "caption-box",
+      "description": "The narrator: phase, status, progress and notices.",
+      "html": "<div class=\"ds-caption\">รอ Host เริ่มรอบถัดไป</div>",
+      "css": ".ds-caption{padding:.5rem .8rem;border:3px solid var(--ink);border-radius:4px;color:var(--ink);background:var(--yellow);font:700 1rem/1.55 Kanit,sans-serif}"
+    },
+    {
+      "name": "Speaker",
+      "kind": "custom",
+      "refersTo": "balloon",
+      "description": "A character tells everyone what to do next.",
+      "html": "<div class=\"ds-speaker\"><svg aria-hidden=\"true\" class=\"ds-avatar\" stroke=\"#17120f\" stroke-linejoin=\"round\" stroke-width=\"3\" viewBox=\"0 0 64 64\"><path d=\"M8 66c0-14 10-18 24-18s24 4 24 18z\" fill=\"#1296db\"/><path d=\"M15 32c0-24 34-24 34 0 0 14-7 23-17 23S15 46 15 32z\" fill=\"#f2b27c\"/><path d=\"M13 31c-3-26 41-26 38 0-4-7-9-10-15-10-9 0-18 2-23 10z\" fill=\"#6b3413\"/><circle cx=\"24\" cy=\"35\" fill=\"#17120f\" r=\"2.6\" stroke=\"none\"/><circle cx=\"40\" cy=\"35\" fill=\"#17120f\" r=\"2.6\" stroke=\"none\"/><path d=\"M26 45c4 3 8 3 12 0\" fill=\"none\"/></svg><div class=\"ds-balloon\"><h2>ถาม Master เพื่อหาคำลับ</h2></div></div>",
+      "css": ".ds-speaker{display:flex;align-items:center;gap:1.5rem}.ds-speaker>.ds-avatar{box-sizing:border-box;flex:0 0 auto;width:5.5rem;height:5.5rem;border:3px solid var(--ink);border-radius:50%;background:var(--yellow)}.ds-balloon{position:relative;flex:1;min-width:0;padding:.7rem 1rem;border:4px solid var(--ink);border-radius:1.6rem;color:var(--ink);background:var(--paper)}.ds-balloon::after{position:absolute;top:50%;left:-1.72rem;width:2.1rem;height:1.62rem;content:'';background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 26'%3E%3Cpath d='M4 -2 2 23 30 -2' fill='white' stroke='%2317120f' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M6 -2h20v4H6z' fill='white'/%3E%3C/svg%3E\") no-repeat;transform:translateY(-50%) rotate(90deg) scaleX(-1)}.ds-balloon h2{margin:0;font:600 1.3rem/1.4 Mali,Kanit,sans-serif}"
+    },
+    {
+      "name": "Portrait Vote",
+      "kind": "card",
+      "refersTo": "portrait",
+      "description": "A suspect to pick; the selected one turns red and tilts.",
+      "html": "<div class=\"ds-portraits\"><button class=\"ds-portrait\" aria-pressed=\"false\"><svg aria-hidden=\"true\" class=\"ds-avatar\" stroke=\"#17120f\" stroke-linejoin=\"round\" stroke-width=\"3\" viewBox=\"0 0 64 64\"><path d=\"M8 66c0-14 10-18 24-18s24 4 24 18z\" fill=\"#1296db\"/><path d=\"M15 32c0-24 34-24 34 0 0 14-7 23-17 23S15 46 15 32z\" fill=\"#f2b27c\"/><path d=\"M13 31c-3-26 41-26 38 0-4-7-9-10-15-10-9 0-18 2-23 10z\" fill=\"#6b3413\"/><circle cx=\"24\" cy=\"35\" fill=\"#17120f\" r=\"2.6\" stroke=\"none\"/><circle cx=\"40\" cy=\"35\" fill=\"#17120f\" r=\"2.6\" stroke=\"none\"/><path d=\"M26 45c4 3 8 3 12 0\" fill=\"none\"/></svg>ต้น</button><button class=\"ds-portrait\" aria-pressed=\"true\"><svg aria-hidden=\"true\" class=\"ds-avatar\" stroke=\"#17120f\" stroke-linejoin=\"round\" stroke-width=\"3\" viewBox=\"0 0 64 64\"><path d=\"M8 66c0-14 10-18 24-18s24 4 24 18z\" fill=\"#1296db\"/><path d=\"M15 32c0-24 34-24 34 0 0 14-7 23-17 23S15 46 15 32z\" fill=\"#f2b27c\"/><path d=\"M13 31c-3-26 41-26 38 0-4-7-9-10-15-10-9 0-18 2-23 10z\" fill=\"#6b3413\"/><circle cx=\"24\" cy=\"35\" fill=\"#17120f\" r=\"2.6\" stroke=\"none\"/><circle cx=\"40\" cy=\"35\" fill=\"#17120f\" r=\"2.6\" stroke=\"none\"/><path d=\"M26 45c4 3 8 3 12 0\" fill=\"none\"/></svg>มิ้นท์</button></div>",
+      "css": ".ds-portraits{display:grid;grid-template-columns:repeat(2,6.6rem);gap:.6rem}.ds-avatar{box-sizing:border-box;width:5rem;height:5rem;border:3px solid var(--ink);border-radius:50%;background:var(--yellow)}.ds-portrait{display:grid;justify-items:center;gap:.3rem;padding:.6rem .3rem;border:3px solid var(--ink);border-radius:4px;color:var(--ink);background:#fff8d2;font:700 1rem/1.25 Kanit,sans-serif;cursor:pointer;transition:background-color .15s ease-out,transform .25s cubic-bezier(.16,1,.3,1)}@media (hover:hover){.ds-portrait:hover{background:var(--yellow)}}.ds-portrait[aria-pressed=true]{color:var(--paper);background:var(--red);transform:rotate(-2deg) scale(1.04)}.ds-portrait:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}"
+    },
+    {
+      "name": "Secret Card",
+      "kind": "custom",
+      "refersTo": "secret-card-back",
+      "description": "Face down until held; the snippet opens while pressed.",
+      "html": "<button class=\"ds-secret\"><span class=\"ds-secret-back\"><svg aria-hidden=\"true\" class=\"ds-lock\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"square\" stroke-width=\"3\" viewBox=\"0 0 24 24\"><path d=\"M5 11h14v10H5z\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4M12 15v2.5\"/></svg><b>กดค้างเพื่อดู</b><small>ปล่อยมือแล้วการ์ดจะปิดเอง</small></span><span class=\"ds-secret-face\">SPY</span></button>",
+      "css": ".ds-secret{display:grid;width:100%;padding:0;border:4px solid var(--ink);border-radius:4px;color:var(--paper);background:var(--ink);cursor:pointer;touch-action:none;user-select:none}.ds-secret>span{grid-area:1/1;display:grid;min-height:29rem;align-content:end;justify-items:center;gap:.3rem;padding:1rem 1rem 1.4rem}.ds-secret-back{background:radial-gradient(#4a3d35 1.7px,transparent 2px) 0 0/9px 9px,var(--ink);font:500 1rem/1.55 Kanit,sans-serif}.ds-secret-back b{font:italic 900 1.9rem/1.2 Kanit,sans-serif}.ds-secret-back small{font-size:1rem}.ds-lock{width:3.4rem;height:3.4rem;color:var(--yellow)}.ds-secret>.ds-secret-face{align-content:start;padding:1rem 1.2rem 7.5rem;color:var(--red);background:var(--yellow);font:italic 900 2.5rem/1.1 Kanit,sans-serif;visibility:hidden;clip-path:circle(0 at 50% 88%);transition:clip-path .22s ease-in,visibility 0s .22s}.ds-secret:active .ds-secret-face{visibility:visible;clip-path:circle(150% at 50% 88%);transition:clip-path .5s cubic-bezier(.16,1,.3,1)}.ds-secret:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}@media (prefers-reduced-motion:reduce){.ds-secret-face{animation-duration:.01ms;animation-iteration-count:1;transition-duration:.01ms}}"
+    },
+    {
+      "name": "Urgent Timer",
+      "kind": "custom",
+      "refersTo": "timer-urgent",
+      "description": "The timer in its last 10 seconds.",
+      "html": "<div class=\"ds-timer\" role=\"timer\">00:09</div>",
+      "css": ".ds-timer{box-sizing:border-box;width:100%;padding:.06em 0;text-align:center;border:4px solid var(--ink);border-radius:4px;color:var(--paper);background:var(--red);font:700 clamp(5rem,27vw,11rem)/1 Kanit,sans-serif;font-variant-numeric:tabular-nums;animation:ds-shake .5s linear infinite}@keyframes ds-shake{0%,100%{transform:rotate(-1.5deg)}25%{transform:translateX(3px) rotate(1.5deg)}50%{transform:rotate(-1deg) scale(1.03)}75%{transform:translateX(-3px) rotate(1.5deg)}}@media (prefers-reduced-motion:reduce){.ds-timer{animation-duration:.01ms;animation-iteration-count:1;transition-duration:.01ms}}"
+    },
+    {
+      "name": "Splash Panel",
+      "kind": "custom",
+      "refersTo": "splash-lettering",
+      "description": "The result announcement: burst, face and Thai lettering.",
+      "html": "<div class=\"ds-splash\"><svg aria-hidden=\"true\" class=\"ds-burst\" preserveAspectRatio=\"none\" viewBox=\"0 0 400 240\"><path d=\"M200 8 223 43 255 29 265 52 312 39 300 70 335 73 322 93 383 101 330 120 361 137 322 147 361 176 300 170 303 194 265 188 260 219 223 197 200 214 177 197 136 225 135 188 95 196 100 170 39 176 78 147 42 137 70 120 28 102 78 93 65 73 100 70 80 34 135 52 144 27 177 43z\" fill=\"#ffd400\" stroke=\"#17120f\" stroke-width=\"6\" vector-effect=\"non-scaling-stroke\"/></svg><svg aria-hidden=\"true\" class=\"ds-splash-avatar\" stroke=\"#17120f\" stroke-linejoin=\"round\" stroke-width=\"3\" viewBox=\"0 0 64 64\"><path d=\"M8 66c0-14 10-18 24-18s24 4 24 18z\" fill=\"#1296db\"/><path d=\"M15 32c0-24 34-24 34 0 0 14-7 23-17 23S15 46 15 32z\" fill=\"#f2b27c\"/><path d=\"M13 31c-3-26 41-26 38 0-4-7-9-10-15-10-9 0-18 2-23 10z\" fill=\"#6b3413\"/><path d=\"M19 30l9 3M45 30l-9 3\"/><circle cx=\"26\" cy=\"36\" fill=\"#17120f\" r=\"2.6\" stroke=\"none\"/><circle cx=\"42\" cy=\"36\" fill=\"#17120f\" r=\"2.6\" stroke=\"none\"/><path d=\"M23 43c6 7 14 5 19-3\" fill=\"none\"/></svg><h2 class=\"ds-splash-text\">Insider รอด</h2></div>",
+      "css": ".ds-splash{position:relative;display:grid;min-height:17rem;padding:2.6rem 1.6rem;border-bottom:4px solid var(--ink);background:radial-gradient(#3f54bd 1.7px,transparent 2px) 0 0/9px 9px,var(--indigo);place-content:center;justify-items:center;gap:.6rem;text-align:center;animation:ds-slam .55s cubic-bezier(.16,1,.3,1)}.ds-splash>:not(.ds-burst){position:relative}.ds-burst{position:absolute;inset:.4rem;width:calc(100% - .8rem);height:calc(100% - .8rem)}.ds-splash-avatar{box-sizing:border-box;width:6rem;height:6rem;border:4px solid var(--ink);border-radius:50%;background:var(--paper)}.ds-splash-text{max-width:68%;margin:0;color:var(--red);font:italic 900 clamp(1.9rem,8.4vw,3.4rem)/1.2 Kanit,sans-serif;letter-spacing:0;-webkit-text-stroke:.13em var(--paper);paint-order:stroke fill;overflow-wrap:anywhere;transform:rotate(-3deg)}@keyframes ds-slam{from{opacity:.4;transform:scale(1.14) rotate(-2.5deg)}}@media (prefers-reduced-motion:reduce){.ds-splash{animation-duration:.01ms;animation-iteration-count:1;transition-duration:.01ms}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "การ์ตูนเล่มละบาท (The One-Baht Comic)",
+    "overview": "The site is a rack of cheap Thai comics. Each game is one issue with its own cover, and the players are its cast. A page is one flat, saturated printed ink with dot screen fading from the top. White panels sit on it, held by thick black lines. Yellow boxes narrate, balloons speak, and slanted outlined lettering shouts.\n\nThe loudest devices are saved for the suspense. Ordinary phases are plain white panels with clear Thai text; reveals and results get a full-width splash with a jagged burst, big lettering and faces. The page ink changes with the game phase, so everyone can tell from the color alone that the story has moved on.\n\nIt is a phone first world that also fills a computer screen. It rejects the dark party-app look of blurred cards on a near-black page.",
+    "keyCharacteristics": [
+      "One flat ink fills the page and changes with the game phase.",
+      "Every object is held by an ink line: 4px for panels, 3px for controls and boxes, 2px for small tags.",
+      "Square-edged panels and caption boxes; balloons are fully round with a drawn, pointed tail.",
+      "Slanted Kanit 900 lettering with an outline for covers and announcements only.",
+      "Players are drawn faces that stay the same on every screen and change mood with the story. Characters speak the main instruction.",
+      "All artwork is inline SVG drawn with the same ink. There are no raster images."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink Per Phase Rule",
+        "body": "A phase changes the whole page color, never just a badge. Every new phase sets ground, dots and text color together.",
+        "section": "colors"
+      },
+      {
+        "name": "The Yellow Ending Rule",
+        "body": "Every game's final `result` phase prints on Caption Yellow.",
+        "section": "colors"
+      },
+      {
+        "name": "The Thai Breathing Rule",
+        "body": "Thai lettering never takes the tight Latin setting. Use a .13em outline, zero tracking and a line height of at least 1.2.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shout Sparingly Rule",
+        "body": "Outlined lettering is for the site name, game titles and splash announcements. Instructions stay upright, in Kanit or in a speaker's Mali.",
+        "section": "typography"
+      },
+      {
+        "name": "The Line Not Shadow Rule",
+        "body": "If something needs to stand out, give it an ink line, a flat fill or a tilt. Never a shadow, glow or blur.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Slam Rule",
+        "body": "Something arriving on the page slams. Do not invent a second entrance.",
+        "section": "components"
+      },
+      {
+        "name": "The Held Secret Rule",
+        "body": "Secret content, and any control that only one role has, appears only while its owner holds the card or has chosen to keep it open.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do set `--ground`, `--screen` and `--on-ground` together for every new phase.",
+      "Do put reading text on a panel or in a caption box; only titles and short lines sit directly on the page ink.",
+      "Do use a square yellow box for narration and a round balloon with a drawn tail for a voice.",
+      "Do give Thai lettering a .13em outline, zero tracking and a line height of at least 1.2.",
+      "Do show players as avatars with their name beside or below.",
+      "Do keep buttons and controls at least 2.75rem (44px) tall.",
+      "Do put hover styles inside `@media (hover: hover)`, and selected styles outside it so touch screens show them.",
+      "Do keep night screens looking alike for sleeping and acting players.",
+      "Do draw new art as flat inline SVG with `#17120f` lines, and shade it with screentone.",
+      "Do give a new role portrait the shared size, red shirt and skin tone, and tell it apart with a small prop.",
+      "Do put a reveal or result splash before the details it announces."
+    ],
+    "donts": [
+      "Don't add shadows, glows, blur or gradient shading; gradients only draw dots, the dot fade and the hard-edged dawn sun.",
+      "Don't use a burst for anything except a reveal or a result.",
+      "Don't make the timer urgent before 10 seconds remain.",
+      "Don't show a secret, or a control that gives a role away, outside the secret card.",
+      "Don't use outlined lettering for instructions, button labels or form labels.",
+      "Don't round panels or caption boxes like balloons, and don't fake a balloon tail with one square corner.",
+      "Don't request Kanit or Mali weights that are not shipped (Kanit 500, 700, 900 italic; Mali 600)."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "79f11645661718c6c38b2bfcdceed0a065ec8eeccc2094e2083524dd0c508ee6"
+  }
+}

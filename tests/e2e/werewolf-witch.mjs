@@ -43,7 +43,9 @@ try {
   await see(witch.page, `ใช้ยาช่วย ${victim.name}`);
   assert.ok(await button(witch.page, 'ยืนยันลับ').isDisabled(), 'nothing to confirm yet');
   await witch.page.getByRole('checkbox').check();
-  await look(players, 'werewolf-witch');
+  await look([witch, wolf], 'werewolf-witch');
+  const ground = ({ page }) => page.locator('.game__panel').first().evaluate((panel) => getComputedStyle(panel).backgroundColor);
+  assert.equal(await ground(witch), await ground(wolf), 'an acting phone looks like a sleeping one');
   await button(witch.page, 'ยืนยันลับ').click();
   await witch.page.waitForTimeout(300);
   await button(host.page, NEXT).click();

@@ -49,6 +49,7 @@ try {
   await wolves[0].page.getByPlaceholder('ข้อความลับถึงฝูง').fill('เอาคนนี้');
   await wolves[0].page.getByPlaceholder('ข้อความลับถึงฝูง').locator('..').getByRole('button').click();
   await see(wolves[1].page, 'เอาคนนี้');
+  await look([wolves[1]], 'werewolf-pack');
   await button(host.page, NEXT).click();
 
   await see(seer.page, 'ถึงคิวของคุณ');
@@ -63,6 +64,8 @@ try {
   await guard.page.waitForTimeout(300);
   await button(host.page, NEXT).click();
   for (const { page } of players) await see(page, `ถูกกำจัด: ${victim.name}`);
+  await host.page.setViewportSize({ width: 1280, height: 800 });
+  await look([host], 'werewolf-morning-desktop');
   await look(players, 'werewolf-morning');
 
   await button(host.page, 'เริ่มโหวต').click();

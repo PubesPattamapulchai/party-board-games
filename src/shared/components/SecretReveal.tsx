@@ -47,10 +47,10 @@ export function SecretReveal({ children, pinnedContent }: {
         </button>
         <div aria-hidden={!open} className="secret-reveal__face">{children}</div>
       </div>
-      {pinned ? pinnedContent : null}
       <button className="text-link" onClick={() => { setPinned(!pinned); }} type="button">
         {pinned ? 'ปิดการ์ด' : 'กดค้างไม่ถนัด เปิดค้างไว้'}
       </button>
+      {pinned ? pinnedContent : null}
     </div>
   );
 }

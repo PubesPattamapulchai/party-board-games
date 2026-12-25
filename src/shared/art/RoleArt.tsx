@@ -33,9 +33,9 @@ function Wolf() {
   return (
     <>
       <path d="M-54 74c2-24 20-34 54-34s52 10 54 34z" fill="#d90f1b" />
-      <path d="m-34 4-10-68 32 32h24l32-32-10 68 14 16-18 6-8 24L0 72l-22-22-8-24-18-6z" fill="#d98f55" />
+      <path d="m-34 4-10-68 32 32h24l32-32-10 68 14 16-18 6-8 24L0 72l-22-22-8-24-18-6z" fill="#ffd2a6" />
       <path d="m-28 0 24 9-16 9zM28 0 4 9l16 9z" fill="#ffd400" />
-      <path d="M-16 38c0-14 32-14 32 0l-6 18L0 64l-10-8z" fill="#ffd2a6" />
+      <path d="M-16 38c0-14 32-14 32 0l-6 18L0 64l-10-8z" fill="#fff" />
       <path d="M-6 27H6L0 34z" fill={INK} />
       <path d="m-12 42 4 8 4-6 4 7 4-7 4 6 4-8z" fill="#fff" strokeWidth="2.5" />
     </>
