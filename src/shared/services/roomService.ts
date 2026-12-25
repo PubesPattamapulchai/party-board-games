@@ -51,6 +51,7 @@ import {
 import { secureRandom } from '../utils/random';
 import { generateRoomCode } from '../utils/roomCode';
 import { parseInsiderRoom, readInsiderRoomForPlayer, subscribeInsiderRoom } from './insiderService';
+import { fillWerewolfDefaults } from './normalizeWerewolf';
 import {
   ensureAnonymousUser,
   HOST_ONLY_MESSAGE,
@@ -114,7 +115,7 @@ function parseRoom(roomCode: RoomCode, value: unknown): GameRoom {
     throw new Error(`Room ${roomCode} is missing required fields`);
   }
 
-  const candidate: unknown = {
+  const candidate: Record<string, unknown> = {
     ...value,
     code: roomCode,
     gameType,
@@ -124,11 +125,11 @@ function parseRoom(roomCode: RoomCode, value: unknown): GameRoom {
 
   switch (gameType) {
     case 'spyfall':
-      return candidate as SpyfallRoom;
+      return candidate as unknown as SpyfallRoom;
     case 'insider':
       return parseInsiderRoom(roomCode, value);
     case 'werewolf':
-      return candidate as WerewolfRoom;
+      return fillWerewolfDefaults(candidate) as unknown as WerewolfRoom;
   }
 }
 
