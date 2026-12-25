@@ -25,6 +25,8 @@ function fillState(state: unknown): unknown {
       return state.stage === 'nomination' ? state : { firstBallots: {}, ...state };
     case 'execution':
       return { firstBallots: {}, confirmBallots: {}, eliminatedPlayerIds: [], ...state };
+    case 'result':
+      return { lastEliminatedIds: [], ...state };
     default:
       return state;
   }

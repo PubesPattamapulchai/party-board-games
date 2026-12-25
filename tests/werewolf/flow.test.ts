@@ -75,7 +75,7 @@ it('goes on after a player skips, which Firebase stores without a target list', 
 });
 
 it('ends a vote without ballots and shows that nobody was eliminated', async () => {
-  const game = await playWerewolf(['Werewolves|Werewolf', 'Villagers|Villager', 'Villagers|Villager'], ['host', 'a', 'b']);
+  const game = await playWerewolf(['Werewolves|Werewolf', ...Array<string>(3).fill('Villagers|Villager')], FOUR);
   await game.act(only(game.who('Werewolf')), game.who('Villager').slice(0, 1));
   await game.advance();
   await asUser('host', () => startWerewolfVoting(game.code, Date.now()));

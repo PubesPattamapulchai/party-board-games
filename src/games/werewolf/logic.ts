@@ -108,12 +108,15 @@ export function getWerewolfTurnBehavior(
     };
   }
   const targetCount = TWO_TARGET_ROLES.has(role.name) ? 2 : 1;
+  const prompt = kind === 'witch'
+    ? 'ใช้ยาช่วย ยาพิษ หรือทั้งสองอย่างก็ได้ ยาพิษให้เลือกผู้เล่น 1 คน'
+    : `เลือกผู้เล่น ${String(targetCount)} คน`;
   return {
     kind,
     targetCount,
     optional: OPTIONAL_ROLES.has(role.name),
     allowSelf: SELF_TARGET_ROLES.has(role.name),
-    prompt: `เลือกผู้เล่น ${String(targetCount)} คน`,
+    prompt,
   };
 }
 
@@ -315,7 +318,7 @@ export function processWerewolfNightStep(
       step.actorIds.forEach((actorId) => {
         const action = actions[actorId];
         const secret = nextPrivate[actorId];
-        if (!secret || !action) return;
+        if (!secret || !action || action.skipped) return;
         const resources = { ...secret.resources };
         if (action.saveWolfTarget && !resources.witchHealUsed) {
           nextResolution.witchSaved = true;
@@ -569,6 +572,11 @@ function assertPhase(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
 }
 
+function lastEliminated(state: WerewolfState): PlayerId[] {
+  if (state.phase === 'dayDiscussion') return state.morningDeathIds;
+  return state.phase === 'execution' ? state.eliminatedPlayerIds : [];
+}
+
 /** The only function allowed to change a Werewolf phase. */
 export function transitionWerewolfPhase(
   state: WerewolfState,
@@ -694,6 +702,7 @@ export function transitionWerewolfPhase(
         return {
           status: 'result', phase: 'result', night: state.night,
           winner: event.winCheck.winner,
+          lastEliminatedIds: lastEliminated(state),
           winnerLabel: event.winCheck.winner === 'villagers' ? 'ฝ่ายชาวบ้าน' : 'ฝ่ายมนุษย์หมาป่า',
           reason: event.winCheck.reason,
           endedAt: event.now,
@@ -708,6 +717,7 @@ export function transitionWerewolfPhase(
       return {
         status: 'result', phase: 'result', night: state.night,
         winner: 'special', winnerLabel: event.winnerLabel,
+        lastEliminatedIds: lastEliminated(state),
         reason: 'manual-special', endedAt: event.now, roleRevealed: false,
       };
   }

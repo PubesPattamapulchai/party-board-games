@@ -41,6 +41,10 @@ try {
   await button(host.page, 'เริ่มคืนที่ 1').click();
   for (const wolf of wolves) await see(wolf.page, 'ถึงคิวของคุณ');
   await look(players, 'werewolf-night');
+  assert.ok(
+    await wolves[0].page.locator('.werewolf-game__target', { hasText: wolves[1].name }).isDisabled(),
+    'a wolf cannot choose a pack mate',
+  );
   for (const wolf of wolves) await choose(wolf, victim);
   await wolves[0].page.getByPlaceholder('ข้อความลับถึงฝูง').fill('เอาคนนี้');
   await wolves[0].page.getByPlaceholder('ข้อความลับถึงฝูง').locator('..').getByRole('button').click();
@@ -80,7 +84,7 @@ try {
   await see(host.page, 'ส่งแล้ว 6 / 6');
   await button(host.page, 'ปิดรอบและตัดสิน').click();
   for (const { page } of players) await see(page, `${wolves[0].name} ถูกกำจัด`);
-  await button(host.page, 'ตรวจชัยชนะและเริ่มคืนถัดไป').click();
+  await button(host.page, 'เริ่มคืนถัดไป').click();
   for (const { page } of players) await see(page, 'NIGHT 2');
   await see(wolves[1].page, 'ถึงคิวของคุณ');
   expectNoProblems();

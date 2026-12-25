@@ -34,6 +34,7 @@ import type {
   WerewolfPlayer,
   WerewolfPrivateState,
   WerewolfRoom,
+  WerewolfState,
   WerewolfTeamMessage,
   WerewolfTeamSignal,
 } from '../types/room';
@@ -41,6 +42,7 @@ import {
   assignWerewolfRoles,
   buildWerewolfNightSequence,
   checkWerewolfWin,
+  isActualWerewolfRole,
   processWerewolfNightStep,
   resolveWerewolfExecution,
   resolveWerewolfNight,
@@ -64,6 +66,7 @@ import {
 } from './roomCore';
 
 const MAX_ROOM_CODE_ATTEMPTS = 24;
+const PACK_MATE_MESSAGE = 'เลือกพวกเดียวกันไม่ได้';
 const DEFAULT_SPYFALL_DURATION_SECONDS = 8 * 60;
 
 type ActiveSpyfallState = Exclude<SpyfallState, { status: 'lobby' }>;
@@ -668,6 +671,9 @@ function setWerewolfTurnsForStep(
   resolution: WerewolfNightResolution,
 ): Record<PlayerId, WerewolfPrivateState> {
   const next: Record<PlayerId, WerewolfPrivateState> = {};
+  const pack = Object.entries(privateState)
+    .filter(([, secret]) => isActualWerewolfRole(secret.role))
+    .map(([playerId]) => playerId);
   Object.entries(privateState).forEach(([playerId, secret]) => {
     if (players[playerId]?.alive !== true || secret.life === 'dead') {
       next[playerId] = { ...secret, turn: { active: false, state: 'eliminated' } };
@@ -695,7 +701,9 @@ function setWerewolfTurnsForStep(
             }
           : {},
         resources: secret.resources,
-        excludedTargets: secret.resources.lastProtected ? [secret.resources.lastProtected] : [],
+        excludedTargets: step.behavior.kind === 'werewolf'
+          ? pack
+          : secret.resources.lastProtected ? [secret.resources.lastProtected] : [],
       },
     };
   });
@@ -744,6 +752,17 @@ export async function assignWerewolfRolesInRoom(
       firstNightNoElimination: true,
     },
   });
+}
+
+/** Ends the game at once when a side has won. Roles with their own goal leave it to the Host. */
+function endIfWon(
+  state: WerewolfState,
+  players: Record<PlayerId, WerewolfPlayer>,
+  privateState: Record<PlayerId, WerewolfPrivateState>,
+  now: number,
+): WerewolfState {
+  const winCheck = checkWerewolfWin(players, privateState);
+  return winCheck.ended ? transitionWerewolfPhase(state, { type: 'CONTINUE', winCheck, now }) : state;
 }
 
 export async function startWerewolfNight(
@@ -801,7 +820,9 @@ export async function submitWerewolfAction(
     throw new Error('Dead or inactive players cannot use an ability');
   }
   const { behavior } = secret.turn;
-  if (!action.skipped && action.selected.length !== behavior.targetCount) {
+  const healsOnly =
+    behavior.kind === 'witch' && action.saveWolfTarget === true && action.selected.length === 0;
+  if (!action.skipped && !healsOnly && action.selected.length !== behavior.targetCount) {
     throw new Error(`This role must select ${String(behavior.targetCount)} player(s)`);
   }
   if (action.skipped && !behavior.optional && behavior.targetCount > 0) {
@@ -814,7 +835,9 @@ export async function submitWerewolfAction(
     if (room.players[targetId]?.alive !== true) throw new Error('Targets must be alive');
     if (!behavior.allowSelf && targetId === user.uid) throw new Error('This role cannot target itself');
     if (secret.turn.active && secret.turn.excludedTargets.includes(targetId)) {
-      throw new Error('This target is excluded for the current action');
+      throw new Error(
+        behavior.kind === 'werewolf' ? PACK_MATE_MESSAGE : 'This target is excluded for the current action',
+      );
     }
   });
   const transaction = await runTransaction(
@@ -859,6 +882,8 @@ export async function sendWerewolfPackSignal(
   if (room.players[target]?.alive !== true || target === user.uid) {
     throw new Error('Pack target must be another living player');
   }
+  const turn = room.private[user.uid]?.turn;
+  if (turn?.active && turn.excludedTargets.includes(target)) throw new Error(PACK_MATE_MESSAGE);
   await set(
     ref(firebaseDatabase, roomPath(code, `teamSignals/${String(room.state.night)}/${phaseId}/werewolves/${user.uid}`)),
     { target, updatedAt } satisfies WerewolfTeamSignal,
@@ -941,10 +966,11 @@ export async function advanceWerewolfNight(roomCode: RoomCode, advancedAt: numbe
     return;
   }
   const nightResult = resolveWerewolfNight(room.players, processed.privateState, processed.resolution, advancedAt);
-  const state = transitionWerewolfPhase(room.state, {
+  const morning = transitionWerewolfPhase(room.state, {
     type: 'FINISH_NIGHT', morningDeathIds: nightResult.deadPlayerIds,
     firstNightNoElimination: engine.firstNightNoElimination, now: advancedAt,
   });
+  const state = endIfWon(morning, nightResult.players, nightResult.privateState, advancedAt);
   await update(ref(firebaseDatabase, roomPath(code)), {
     state,
     players: nightResult.players,
@@ -1073,15 +1099,15 @@ export async function closeWerewolfConfirmation(roomCode: RoomCode, closedAt: nu
   const execution = resolveWerewolfExecution(
     room.state.candidateUid, tally, room.players, room.private, closedAt,
   );
-  let state = transitionWerewolfPhase(room.state, {
+  const executed = transitionWerewolfPhase(room.state, {
     type: 'CLOSE_CONFIRMATION', tally, eliminatedPlayerIds: execution.eliminatedPlayerIds,
     princeProtected: execution.princeProtected, now: closedAt,
   });
-  if (execution.specialWinner) {
-    state = transitionWerewolfPhase(state, {
-      type: 'DECLARE_SPECIAL_WIN', winnerLabel: 'Tanner', now: closedAt,
-    });
-  }
+  const state = execution.specialWinner
+    ? transitionWerewolfPhase(executed, {
+        type: 'DECLARE_SPECIAL_WIN', winnerLabel: 'Tanner', now: closedAt,
+      })
+    : endIfWon(executed, execution.players, execution.privateState, closedAt);
   await update(ref(firebaseDatabase, roomPath(code)), {
     state, players: execution.players,
     private: setWerewolfDayTurns(execution.privateState, execution.players, room.state.night),

@@ -391,6 +391,8 @@ export interface WerewolfResultState extends WerewolfStateBase {
   phase: 'result';
   winner: 'villagers' | 'werewolves' | 'special';
   winnerLabel: string;
+  /** Who was eliminated in the event that ended the game. */
+  lastEliminatedIds: PlayerId[];
   reason: 'no-wolf-side' | 'wolf-side-parity' | 'tanner-executed' | 'manual-special';
   endedAt: Timestamp;
   roleRevealed: boolean;

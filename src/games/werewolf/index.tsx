@@ -70,7 +70,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
   const [firstNightSafe, setFirstNightSafe] = useState(true);
   const [secretOpen, setSecretOpen] = useState(false);
   const [targetSelection, setTargetSelection] = useState<TargetSelection | null>(null);
-  const [witchSave, setWitchSave] = useState(false);
+  const [healPhaseId, setHealPhaseId] = useState<string | null>(null);
   const [nomination, setNomination] = useState<{ voteId: string; targetId: string } | null>(null);
   const [confirmation, setConfirmation] = useState<{ confirmId: string; choice: WerewolfConfirmChoice } | null>(null);
   const [submittedVoteId, setSubmittedVoteId] = useState('');
@@ -91,6 +91,9 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
   const selectedTargets = activeTurn && targetSelection?.phaseId === activeTurn.phaseId
     ? targetSelection.targetIds
     : [];
+  const canHeal = activeTurn?.behavior.kind === 'witch' &&
+    !activeTurn.resources.witchHealUsed && Boolean(activeTurn.context.wolfTarget);
+  const willHeal = canHeal && healPhaseId === activeTurn.phaseId;
   const nominationState = room.state.status === 'voting' && room.state.stage === 'nomination'
     ? room.state : undefined;
   const defenseState = room.state.status === 'voting' && room.state.stage === 'defense'
@@ -196,7 +199,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
       await submitWerewolfAction(room.code, activeTurn.phaseId, {
         selected: skipped ? [] : selectedTargets,
         skipped,
-        ...(activeTurn.behavior.kind === 'witch' ? { saveWolfTarget: witchSave } : {}),
+        ...(activeTurn.behavior.kind === 'witch' ? { saveWolfTarget: willHeal && !skipped } : {}),
         submittedAt: await getServerNow(),
       });
     });
@@ -206,7 +209,6 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
     void runAction('advance', async () => {
       await advanceWerewolfNight(room.code, await getServerNow());
       setTargetSelection(null);
-      setWitchSave(false);
     });
   };
 
@@ -322,8 +324,8 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
                 <div className="werewolf-game__action-card">
                   <strong>ถึงคิวของคุณ · {activeTurn.role.th}</strong>
                   <p>{activeTurn.behavior.prompt}</p>
-                  {activeTurn.behavior.kind === 'witch' && !activeTurn.resources.witchHealUsed && activeTurn.context.wolfTarget ? (
-                    <label className="werewolf-game__toggle"><input checked={witchSave} onChange={(event) => { setWitchSave(event.currentTarget.checked); }} type="checkbox" /> ใช้ยาช่วย {activeTurn.context.wolfTargetName}</label>
+                  {canHeal ? (
+                    <label className="werewolf-game__toggle"><input checked={willHeal} onChange={(event) => { setHealPhaseId(event.currentTarget.checked ? activeTurn.phaseId : null); }} type="checkbox" /> ใช้ยาช่วย {activeTurn.context.wolfTargetName}</label>
                   ) : null}
                   {activeTurn.behavior.targetCount > 0 ? (
                     <TargetGrid
@@ -356,7 +358,10 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
                   <div className="werewolf-game__actions">
                     {activeTurn.behavior.optional ? <Button disabled={busyAction === 'night-action'} onClick={() => { handleNightAction(true); }} variant="ghost">ไม่ใช้ความสามารถ</Button> : null}
                     <Button
-                      disabled={activeTurn.behavior.targetCount !== selectedTargets.length || busyAction === 'night-action'}
+                      disabled={
+                        (activeTurn.behavior.targetCount !== selectedTargets.length &&
+                          !(willHeal && selectedTargets.length === 0)) || busyAction === 'night-action'
+                      }
                       loading={busyAction === 'night-action'}
                       onClick={() => { handleNightAction(false); }}
                     >ยืนยันลับ</Button>
@@ -432,7 +437,7 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
               <div className="werewolf-game__notice">ไม่เปิดเผย Role ตามกติกา legacy</div>
               {isHost ? (
                 <>
-                  <Button loading={busyAction === 'continue'} onClick={handleContinue}>ตรวจชัยชนะและเริ่มคืนถัดไป</Button>
+                  <Button loading={busyAction === 'continue'} onClick={handleContinue}>เริ่มคืนถัดไป</Button>
                   <label>ประกาศผู้ชนะเงื่อนไขพิเศษ
                     <input onChange={(event) => { setSpecialWinner(event.currentTarget.value); }} placeholder="ชื่อ Role / ฝ่าย" value={specialWinner} />
                   </label>
@@ -445,6 +450,9 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
           {room.state.phase === 'result' ? (
             <section className="werewolf-game__winner">
               <span>GAME OVER</span><h2>{room.state.winnerLabel} ชนะ</h2>
+              {room.state.lastEliminatedIds.length > 0
+                ? <div className="werewolf-game__deaths">ถูกกำจัดล่าสุด: {room.state.lastEliminatedIds.map((id) => candidateName(id)).join(', ')}</div>
+                : null}
               <p>จบเกมโดยยังไม่ส่ง Role ของคนอื่นมาเปิดที่หน้าจอนี้</p>
               {isHost ? <Button loading={busyAction === 'reset'} onClick={() => { void runAction('reset', async () => { await resetWerewolfGame(room.code); setRoleKeys([]); setManualActiveRoleKeys([]); }); }} variant="secondary">จัดเกมใหม่</Button> : null}
             </section>
