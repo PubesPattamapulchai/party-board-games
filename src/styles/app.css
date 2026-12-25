@@ -49,6 +49,11 @@ button { touch-action: manipulation; }
 .hero h1 { margin: .45rem 0 .65rem; font-size: clamp(2.25rem, 12vw, 4rem); line-height: .98; letter-spacing: -.055em; }
 .hero p { margin: 0; color: #99a6ba; font-size: .96rem; line-height: 1.65; }
 
+.join-by-code { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .7rem; width: min(26rem, 100%); margin: 0 auto 1.5rem; padding: 1rem; }
+.join-by-code input { min-width: 0; text-transform: uppercase; letter-spacing: .12em; }
+.join-by-code input::placeholder { letter-spacing: normal; text-transform: none; }
+.join-by-code .form-error { grid-column: 1 / -1; }
+
 .game-grid { display: grid; gap: .85rem; width: min(68rem, 100%); margin: 0 auto; }
 .game-card {
   --accent: #7184ee;

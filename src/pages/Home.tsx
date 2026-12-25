@@ -1,5 +1,8 @@
-import type { GameType } from '../shared/types/room';
+import { useState } from 'react';
 import type { Navigate } from '../App';
+import { Button } from '../shared/components';
+import type { GameType } from '../shared/types/room';
+import { readRoomCodeInput } from '../shared/utils/routes';
 
 interface HomeProps {
   navigate: Navigate;
@@ -42,6 +45,18 @@ const GAMES: readonly GameCard[] = [
 ];
 
 export function Home({ navigate }: HomeProps) {
+  const [codeText, setCodeText] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
+
+  const joinRoom = (): void => {
+    const result = readRoomCodeInput(codeText);
+    if ('error' in result) {
+      setCodeError(result.error);
+      return;
+    }
+    navigate(`/room/${result.code}`);
+  };
+
   return (
     <main className="shell home-page">
       <header className="hero">
@@ -50,6 +65,31 @@ export function Home({ navigate }: HomeProps) {
         <h1>Party Board Games</h1>
         <p>สามเกม Social Deduction ในเว็บเดียว เปิดห้อง ส่งรหัสให้เพื่อน แล้วเริ่มเล่นบนมือถือได้เลย</p>
       </header>
+
+      <form
+        className="surface join-by-code"
+        onSubmit={(event) => {
+          event.preventDefault();
+          joinRoom();
+        }}
+      >
+        <label className="field-label">รหัสห้อง
+          <input
+            autoCapitalize="characters"
+            autoComplete="off"
+            enterKeyHint="go"
+            onChange={(event) => {
+              setCodeText(event.currentTarget.value);
+              setCodeError(null);
+            }}
+            placeholder="เช่น AB2C"
+            spellCheck={false}
+            value={codeText}
+          />
+        </label>
+        <Button type="submit">เข้าห้อง</Button>
+        {codeError ? <div className="form-error" role="alert">{codeError}</div> : null}
+      </form>
 
       <section aria-label="เลือกเกม" className="game-grid">
         {GAMES.map((game) => (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from './shared/components';
 import { CreateRoomPage, Home, Room } from './pages';
+import { parseRoomPath } from './shared/utils/routes';
 
 export type Navigate = (destination: string, options?: { replace?: boolean }) => void;
 
@@ -67,9 +68,9 @@ export function App() {
     return <CreateRoomPage navigate={navigate} search={location.search} />;
   }
 
-  const roomMatch = /^\/room\/([^/]+)\/?$/u.exec(location.pathname);
-  if (roomMatch?.[1]) {
-    return <Room navigate={navigate} roomCode={decodeURIComponent(roomMatch[1])} />;
+  const roomCode = parseRoomPath(location.pathname);
+  if (roomCode) {
+    return <Room navigate={navigate} roomCode={roomCode} />;
   }
 
   return (
