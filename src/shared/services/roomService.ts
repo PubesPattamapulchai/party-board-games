@@ -57,6 +57,7 @@ import {
   tallyWerewolfNominations,
   transitionWerewolfPhase,
 } from '../../games/werewolf/logic';
+import { secureRandom } from '../utils/random';
 import { generateRoomCode, isValidRoomCode, normalizeRoomCode } from '../utils/roomCode';
 import { getServerNow } from './serverClockService';
 
@@ -279,10 +280,11 @@ async function readSpyfallRoomForPlayer(
     get(ref(firebaseDatabase, roomPath(code, 'spyGuess'))),
   ]);
   if (!hostUid.exists()) return null;
+  const ownPrivateValue: unknown = ownPrivate.val();
   const candidate: Record<string, unknown> = {
     gameType: gameType.val(), hostUid: hostUid.val(), createdAt: createdAt.val(),
     players: players.val(), state: state.val(), spyGuess: spyGuess.val(),
-    private: isRecord(ownPrivate.val()) ? { [playerId]: ownPrivate.val() } : {},
+    private: isRecord(ownPrivateValue) ? { [playerId]: ownPrivateValue } : {},
   };
   if (hostUid.val() === playerId) {
     const [hostSecret, spyVotes] = await Promise.all([
@@ -411,12 +413,6 @@ async function requireCompleteWerewolfHost(roomCode: RoomCode): Promise<Werewolf
   if (room.gameType !== 'werewolf') throw new Error('Room is not a Werewolf room');
   if (room.hostUid !== user.uid) throw new Error('Only the room host can perform this operation');
   return room;
-}
-
-function secureRandom(): number {
-  const values = new Uint32Array(1);
-  crypto.getRandomValues(values);
-  return (values[0] ?? 0) / 0x1_0000_0000;
 }
 
 export async function createRoom(options: CreateRoomOptions): Promise<GameRoom> {
@@ -1439,7 +1435,10 @@ export function subscribeSpyfallRoom(
   const emit = (): void => {
     const required: SpyfallSnapshotKey[] = ['gameType', 'hostUid', 'createdAt', 'players', 'state', 'privateState', 'spyGuess', 'hostSecret', 'spyVotes'];
     if (!required.every((key) => initialized.has(key))) return;
-    if (values.hostUid === null || values.hostUid === undefined) return onRoom(null);
+    if (values.hostUid === null || values.hostUid === undefined) {
+      onRoom(null);
+      return;
+    }
     try {
       const candidate: Record<string, unknown> = {
         gameType: values.gameType, hostUid: values.hostUid, createdAt: values.createdAt,

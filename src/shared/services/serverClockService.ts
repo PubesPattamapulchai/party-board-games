@@ -1,4 +1,4 @@
-import { firebaseDatabase, get, onValue, ref, type Unsubscribe } from '../../lib/firebase';
+import { firebaseDatabase, onValue, ref, type Unsubscribe } from '../../lib/firebase';
 
 export type ServerTimeOffsetSubscriber = (offsetMs: number) => void;
 
@@ -9,9 +9,22 @@ function parseServerOffset(value: unknown): number {
   return value;
 }
 
-export async function getServerNow(): Promise<number> {
-  const snapshot = await get(ref(firebaseDatabase, '.info/serverTimeOffset'));
-  return Date.now() + parseServerOffset(snapshot.val());
+/** .info paths exist only in the client SDK, so they must be read with a listener, not get(). */
+export function getServerNow(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    onValue(
+      ref(firebaseDatabase, '.info/serverTimeOffset'),
+      (snapshot) => {
+        try {
+          resolve(Date.now() + parseServerOffset(snapshot.val()));
+        } catch (error: unknown) {
+          reject(error instanceof Error ? error : new Error('Unable to sync server clock'));
+        }
+      },
+      reject,
+      { onlyOnce: true },
+    );
+  });
 }
 
 export function subscribeServerTimeOffset(
