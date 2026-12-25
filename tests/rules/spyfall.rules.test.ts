@@ -64,3 +64,27 @@ describe('the Spy’s guess', () => {
     await expectDenied(guess('a', { roundId: 'r2' }));
   });
 });
+
+describe('accusation votes', () => {
+  beforeEach(() => db.reset(room({ status: 'accusation', accusationId: 'x1', suspectUid: 'a' })));
+  const vote = (uid: string, choice: unknown = 'yes', accusationId = 'x1') =>
+    db.as(uid).set(`${ROOM}/spyVotes/${accusationId}/${uid}`, { choice, submittedAt: 1 });
+
+  it('accepts one yes or no from each other player', async () => {
+    await expectAllowed(vote('b'));
+    await expectDenied(vote('b', 'no'));
+    await expectAllowed(vote('host', 'no'));
+  });
+
+  it('refuses the accused, strangers, other answers and other accusations', async () => {
+    await expectDenied(vote('a'));
+    await expectDenied(vote('z'));
+    await expectDenied(vote('b', 'maybe'));
+    await expectDenied(vote('b', 'yes', 'x0'));
+  });
+
+  it('refuses votes when nobody is accused', async () => {
+    await db.reset(room());
+    await expectDenied(vote('b'));
+  });
+});
