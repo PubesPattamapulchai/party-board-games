@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, Modal, PlayerList, RoomCodeDisplay } from '../../shared/components';
+import { Icon } from '../../shared/art/icons';
+import { Button, Modal, PlayerList, RoomCodeDisplay, SecretReveal } from '../../shared/components';
 import { useServerClock } from '../../shared/hooks/useServerClock';
 import { useWakeLock } from '../../shared/hooks/useWakeLock';
 import {
@@ -22,7 +23,6 @@ import { MatchResultPanel, RoundResultPanel } from './ResultPanels';
 import { MatchBar, QuestionPanel, RevealPanel, RoleCard, VotingPanel } from './RoundPanels';
 import { SetupPanel } from './SetupPanel';
 import { useInsiderJudge } from './useInsiderJudge';
-import './styles.css';
 
 export interface InsiderGameProps {
   room: InsiderRoom;
@@ -112,43 +112,42 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
   };
 
   return (
-    <main className="insider-game">
-      <header className="insider-game__header">
-        <div className="insider-game__logo" aria-hidden="true">◈</div>
+    <main className="game game--insider" data-phase={state.status}>
+      <header className="game__header">
         <div>
-          <h1>Insider</h1>
+          <h1 className="lettering">Insider</h1>
           <p>ถามให้เจอคำ แล้วจับคนที่รู้อยู่ก่อนแล้ว</p>
         </div>
       </header>
 
       {error ? (
-        <div className="insider-game__error" role="alert">
+        <div className="game__error" role="alert">
           {error.message}
           <Button onClick={() => { setError(null); }} variant="ghost">ปิด</Button>
         </div>
       ) : null}
 
-      <div className="insider-game__grid">
-        <section className="insider-game__panel insider-game__stack">
+      <div className="game__grid">
+        <section className="game__panel game__stack">
           {round ? (
             <>
               <MatchBar players={players} state={round} />
               {isHost && !wakeLock.supported ? (
-                <div className="insider-game__status">
+                <div className="game__status">
                   เปิดหน้าจอนี้ค้างไว้ระหว่างแมตช์ ถ้าจอดับ เกมจะรอจนกว่าจะเปิดกลับมา
                 </div>
               ) : null}
               {secret ? (
                 <Button onClick={() => { setSecretOpenFor(round.roundId); }} variant="secondary">
-                  🔒 ดูการ์ดลับของฉัน
+                  <Icon name="lock" /> ดูการ์ดลับของฉัน
                 </Button>
               ) : null}
             </>
           ) : (
-            <div className="insider-game__room-row">
+            <div className="game__room-row">
               <RoomCodeDisplay code={code} copyLabel="คัดลอกรหัส" />
               <Button onClick={copyPlayerLink} variant="secondary">
-                {linkCopied ? 'คัดลอกแล้ว ✓' : 'คัดลอกลิงก์ผู้เล่น'}
+                {linkCopied ? 'คัดลอกแล้ว' : 'คัดลอกลิงก์ผู้เล่น'}
               </Button>
               <Button onClick={sharePlayerLink} variant="secondary">แชร์</Button>
             </div>
@@ -222,7 +221,7 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
         </section>
 
         {state.status === 'lobby' && isHost ? null : (
-          <aside className="insider-game__panel insider-game__stack">
+          <aside className="game__panel game__stack">
             <h2>ผู้เล่น ({Object.keys(players).length})</h2>
             <PlayerList currentPlayerId={currentPlayerId} players={players} />
           </aside>
@@ -235,7 +234,7 @@ export function InsiderGame({ room, currentPlayerId }: InsiderGameProps) {
         open={secret !== null && secretOpenFor === secret.roundId}
         title="การ์ดลับของคุณ"
       >
-        {secret ? <RoleCard secret={secret} /> : null}
+        {secret ? <SecretReveal><RoleCard secret={secret} /></SecretReveal> : null}
       </Modal>
     </main>
   );

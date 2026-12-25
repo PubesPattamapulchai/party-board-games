@@ -1,6 +1,6 @@
 // Plays Werewolf with seven browser windows from the first night to the second.
 import assert from 'node:assert/strict';
-import { button, openTable, see } from './support/table.mjs';
+import { button, openTable, peek, see } from './support/table.mjs';
 
 const { db, openWindow, createRoom, join, look, close, expectNoProblems } = await openTable();
 const NEXT = 'จบลำดับนี้ / ลำดับถัดไป';
@@ -18,7 +18,7 @@ try {
 
   const card = async ({ page }) => {
     await page.getByRole('button', { name: /ดู Role ของฉัน/u }).click();
-    const text = await page.getByRole('dialog').innerText();
+    const text = await peek(page);
     await page.keyboard.press('Escape');
     return text;
   };
@@ -33,7 +33,7 @@ try {
   assert.equal(wolves.length, 2);
 
   const choose = async ({ page }, target, confirm = 'ยืนยันลับ') => {
-    await page.locator('.werewolf-game__target', { hasText: target.name }).click();
+    await page.locator('.game__target', { hasText: target.name }).click();
     await button(page, confirm).click();
   };
 
@@ -42,7 +42,7 @@ try {
   for (const wolf of wolves) await see(wolf.page, 'ถึงคิวของคุณ');
   await look(players, 'werewolf-night');
   assert.ok(
-    await wolves[0].page.locator('.werewolf-game__target', { hasText: wolves[1].name }).isDisabled(),
+    await wolves[0].page.locator('.game__target', { hasText: wolves[1].name }).isDisabled(),
     'a wolf cannot choose a pack mate',
   );
   for (const wolf of wolves) await choose(wolf, victim);
@@ -55,7 +55,7 @@ try {
   await choose(seer, wolves[0]);
   await seer.page.waitForTimeout(300);
   await button(host.page, NEXT).click();
-  await button(seer.page, '🔒 ดู Role ของฉัน · มีผลใหม่').waitFor();
+  await button(seer.page, 'ดู Role ของฉัน · มีผลใหม่').waitFor();
   assert.match(await card(seer), new RegExp(`${wolves[0].name} เป็นมนุษย์หมาป่า`, 'u'));
 
   await see(guard.page, 'ถึงคิวของคุณ');
@@ -70,7 +70,7 @@ try {
   for (const player of living) {
     await see(player.page, 'เสนอชื่อผู้ถูกประหาร');
     const target = player === wolves[0] ? neighbour : wolves[0];
-    await player.page.locator('.werewolf-game__target', { hasText: target.name }).click();
+    await player.page.locator('.game__target', { hasText: target.name }).click();
     await player.page.getByRole('button', { name: 'ส่งคะแนนลับ' }).click();
   }
   await see(host.page, 'ส่งแล้ว 6 / 6');
@@ -85,7 +85,7 @@ try {
   await button(host.page, 'ปิดรอบและตัดสิน').click();
   for (const { page } of players) await see(page, `${wolves[0].name} ถูกกำจัด`);
   await button(host.page, 'เริ่มคืนถัดไป').click();
-  for (const { page } of players) await see(page, 'NIGHT 2');
+  for (const { page } of players) await see(page, 'คืนที่ 2');
   await see(wolves[1].page, 'ถึงคิวของคุณ');
   expectNoProblems();
   console.log('PASS Werewolf: night 1, Seer answer, vote, night 2 in 7 windows');

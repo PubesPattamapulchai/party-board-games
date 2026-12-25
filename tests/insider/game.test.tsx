@@ -76,9 +76,9 @@ describe('InsiderGame', () => {
 
   it('offers the role card only while it belongs to the current round', () => {
     const stale = { ...base, roundId: 'r2', status: 'questioning', startedAt: 0, endsAt: 1 } as const;
-    expect(render(<InsiderGame currentPlayerId="B" room={roomFor('B', stale)} />).buttons).not.toContain('🔒 ดูการ์ดลับของฉัน');
+    expect(render(<InsiderGame currentPlayerId="B" room={roomFor('B', stale)} />).buttons).not.toContain('ดูการ์ดลับของฉัน');
     const current = states[1];
     if (!current) throw new Error('missing state');
-    expect(render(<InsiderGame currentPlayerId="B" room={roomFor('B', current)} />).buttons).toContain('🔒 ดูการ์ดลับของฉัน');
+    expect(render(<InsiderGame currentPlayerId="B" room={roomFor('B', current)} />).buttons).toContain('ดูการ์ดลับของฉัน');
   });
 });

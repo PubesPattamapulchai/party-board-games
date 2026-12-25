@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Modal, PlayerList, RoomCodeDisplay, Timer } from '../../shared/components';
+import { Avatar } from '../../shared/art/Avatar';
+import { Burst } from '../../shared/art/covers';
+import { Icon } from '../../shared/art/icons';
+import { Button, Modal, PlayerList, RoomCodeDisplay, SecretReveal, Timer } from '../../shared/components';
 import {
   advanceWerewolfNight,
   assignWerewolfRolesInRoom,
@@ -25,12 +28,21 @@ import type { PlayerId, WerewolfConfirmChoice } from '../../shared/types/room';
 import { getWerewolfPreset, getWerewolfRole, WEREWOLF_ROLES } from './data/roles';
 import { SecretCard } from './SecretCard';
 import type { WerewolfGameProps } from './types';
-import './styles.css';
 
 type BusyAction =
   | 'remove' | 'assign' | 'night' | 'night-action' | 'advance' | 'vote-start' | 'nominate'
   | 'nomination-close' | 'confirmation-start' | 'confirm' | 'confirmation-close'
   | 'continue' | 'special-win' | 'reset' | null;
+
+const PHASE_LABELS: Readonly<Record<string, string>> = {
+  lobby: 'เตรียมเกม',
+  assigned: 'แจกบทแล้ว',
+  night: 'กลางคืน',
+  dayDiscussion: 'เช้าแล้ว',
+  voting: 'โหวต',
+  execution: 'ผลการตัดสิน',
+  result: 'จบเกม',
+};
 
 interface TargetSelection {
   phaseId: string;
@@ -242,26 +254,25 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
   };
 
   return (
-    <main className="werewolf-game">
-      <header className="werewolf-game__header">
-        <div className="werewolf-game__moon" aria-hidden="true">🌙</div>
-        <div><h1>Werewolf</h1><p>Auto Moderator · Secret roles · No reveal</p></div>
+    <main className="game game--werewolf" data-phase={room.state.phase}>
+      <header className="game__header">
+        <div><h1 className="lettering">Werewolf</h1><p>คืนนี้ใครจะรอดถึงเช้า</p></div>
         <RoomCodeDisplay code={room.code} />
       </header>
 
-      {error ? <div className="werewolf-game__error" role="alert">{error.message}</div> : null}
+      {error ? <div className="game__error" role="alert">{error.message}</div> : null}
 
-      <div className="werewolf-game__grid">
-        <section className="werewolf-game__panel werewolf-game__stack">
-          <div className="werewolf-game__phase-label">{room.state.phase}</div>
+      <div className="game__grid">
+        <section className="game__panel game__stack">
+          <div className="game__phase-label">{PHASE_LABELS[room.state.phase] ?? 'กำลังเล่น'}</div>
 
           {room.state.phase === 'lobby' ? (
-            <section className="werewolf-game__stack">
+            <section className="game__stack">
               <h2>จัดชุดบทบาท</h2>
               <p>จำนวนบทบาทต้องตรงกับผู้เล่น {playerIds.length} คน ลำดับนี้คือลำดับเรียกตอนกลางคืน</p>
               {isHost ? (
                 <>
-                  <div className="werewolf-game__role-add">
+                  <div className="game__role-add">
                     <select value={roleToAdd} onChange={(event) => { setRoleToAdd(event.currentTarget.value); }}>
                       {WEREWOLF_ROLES
                         .filter((role) => role.name !== 'Moderator' && role.name !== 'The Moderator')
@@ -269,63 +280,63 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
                     </select>
                     <Button onClick={() => { if (roleToAdd) setRoleKeys((keys) => [...keys, roleToAdd]); }} variant="secondary">เพิ่ม</Button>
                   </div>
-                  <ol className="werewolf-game__role-list">
+                  <ol className="game__role-list">
                     {roleKeys.map((key, index) => (
                       <li key={`${key}-${String(index)}`}>
                         <span>{currentRoleLabel(key)}</span>
                         <div>
-                          <button disabled={index === 0} onClick={() => { setRoleKeys((keys) => moveRole(keys, index, -1)); }} type="button">↑</button>
-                          <button disabled={index === roleKeys.length - 1} onClick={() => { setRoleKeys((keys) => moveRole(keys, index, 1)); }} type="button">↓</button>
-                          <button onClick={() => { setRoleKeys((keys) => keys.filter((_, roleIndex) => roleIndex !== index)); }} type="button">×</button>
+                          <button disabled={index === 0} onClick={() => { setRoleKeys((keys) => moveRole(keys, index, -1)); }} type="button" aria-label="เลื่อนขึ้น"><Icon name="up" /></button>
+                          <button disabled={index === roleKeys.length - 1} onClick={() => { setRoleKeys((keys) => moveRole(keys, index, 1)); }} type="button" aria-label="เลื่อนลง"><Icon name="down" /></button>
+                          <button onClick={() => { setRoleKeys((keys) => keys.filter((_, roleIndex) => roleIndex !== index)); }} type="button" aria-label="เอาบทนี้ออก"><Icon name="close" /></button>
                         </div>
                       </li>
                     ))}
                   </ol>
-                  <div className={roleKeys.length === playerIds.length ? 'werewolf-game__ok' : 'werewolf-game__warning'}>
+                  <div className={roleKeys.length === playerIds.length ? 'game__ok' : 'game__warning'}>
                     บทบาท {roleKeys.length} / ผู้เล่น {playerIds.length} · Balance {balancePoints > 0 ? '+' : ''}{balancePoints}
                   </div>
                   <Button disabled={roleKeys.length !== playerIds.length} loading={busyAction === 'assign'} onClick={handleAssign}>
                     สุ่มและแจกบทบาท
                   </Button>
                 </>
-              ) : <div className="werewolf-game__notice">รอ Host จัดชุดบทบาท</div>}
+              ) : <div className="game__notice">รอ Host จัดชุดบทบาท</div>}
             </section>
           ) : null}
 
           {room.state.phase === 'assigned' ? (
-            <section className="werewolf-game__stack">
+            <section className="game__stack">
               <h2>แจกบทบาทแล้ว</h2>
               <p>แต่ละคนเปิดการ์ดลับของตัวเอง จากนั้นวางอุปกรณ์และหลับตา</p>
               <Button onClick={() => { setSecretOpen(true); }} variant="secondary">ดูการ์ดลับของฉัน</Button>
               {isHost ? (
                 <>
-                  <label className="werewolf-game__toggle"><input checked={firstNightSafe} onChange={(event) => { setFirstNightSafe(event.currentTarget.checked); }} type="checkbox" /> คืนแรกปลอดภัย (ไม่ฆ่าและไม่โหวต)</label>
+                  <label className="game__toggle"><input checked={firstNightSafe} onChange={(event) => { setFirstNightSafe(event.currentTarget.checked); }} type="checkbox" /> คืนแรกปลอดภัย (ไม่ฆ่าและไม่โหวต)</label>
                   <label>เวลาต่อ Role
                     <input max={180} min={5} onChange={(event) => { setNightDuration(event.currentTarget.valueAsNumber); }} type="number" value={nightDuration} />
                   </label>
                   {manualRoles.length > 0 ? <ManualRoleSelector keys={manualRoles} selected={manualActiveRoleKeys} onChange={setManualActiveRoleKeys} /> : null}
                   <Button loading={busyAction === 'night'} onClick={() => { handleStartNight(1); }}>เริ่มคืนที่ 1</Button>
                 </>
-              ) : <div className="werewolf-game__notice">รอ Host เริ่มคืนแรก</div>}
+              ) : <div className="game__notice">รอ Host เริ่มคืนแรก</div>}
             </section>
           ) : null}
 
           {room.state.status === 'night' && room.state.phase === 'night' ? (
-            <section className="werewolf-game__stack">
-              <div className="werewolf-game__night-head">
-                <div><span>NIGHT {room.state.night}</span><h2>{room.state.actionSequence?.[room.state.actionIndex ?? 0]?.roleTh ?? 'Night action'}</h2></div>
+            <section className="game__stack">
+              <div className="game__night-head">
+                <div><span>คืนที่ {room.state.night}</span><h2>{room.state.actionSequence?.[room.state.actionIndex ?? 0]?.roleTh ?? 'Night action'}</h2></div>
                 <Timer endsAt={room.state.endsAt} label="เวลาของบทบาท" onExpire={isHost ? handleAdvanceNight : undefined} />
               </div>
               <p>{room.state.actionSequence?.[room.state.actionIndex ?? 0]?.action}</p>
-              <div className="werewolf-game__progress">ลำดับ {room.state.step} / {room.state.total}</div>
-              {!isAlive ? <div className="werewolf-game__notice">คุณถูกกำจัดแล้ว จึงดูได้อย่างเดียว</div> : null}
-              {isAlive && !activeTurn ? <div className="werewolf-game__sleep">หลับตาและรอเรียกบทบาทของคุณ</div> : null}
+              <div className="game__progress">ลำดับ {room.state.step} / {room.state.total}</div>
+              {!isAlive ? <div className="game__notice">คุณถูกกำจัดแล้ว จึงดูได้อย่างเดียว</div> : null}
+              {isAlive && !activeTurn ? <div className="game__sleep">หลับตาและรอเรียกบทบาทของคุณ</div> : null}
               {activeTurn ? (
-                <div className="werewolf-game__action-card">
+                <div className="game__action-card">
                   <strong>ถึงคิวของคุณ · {activeTurn.role.th}</strong>
                   <p>{activeTurn.behavior.prompt}</p>
                   {canHeal ? (
-                    <label className="werewolf-game__toggle"><input checked={willHeal} onChange={(event) => { setHealPhaseId(event.currentTarget.checked ? activeTurn.phaseId : null); }} type="checkbox" /> ใช้ยาช่วย {activeTurn.context.wolfTargetName}</label>
+                    <label className="game__toggle"><input checked={willHeal} onChange={(event) => { setHealPhaseId(event.currentTarget.checked ? activeTurn.phaseId : null); }} type="checkbox" /> ใช้ยาช่วย {activeTurn.context.wolfTargetName}</label>
                   ) : null}
                   {activeTurn.behavior.targetCount > 0 ? (
                     <TargetGrid
@@ -338,24 +349,24 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
                     />
                   ) : null}
                   {activeTurn.behavior.kind === 'werewolf' ? (
-                    <div className="werewolf-game__pack">
-                      <strong>🐺 Pack channel</strong>
-                      <div className="werewolf-game__signals">
+                    <div className="game__pack">
+                      <strong>คุยลับในฝูง</strong>
+                      <div className="game__signals">
                         {Object.entries(packChannel?.signals ?? {}).map(([uid, signal]) => (
                           <span key={uid}>{room.players[uid]?.name ?? 'หมาป่า'} → {room.players[signal.target]?.name ?? 'เป้าหมาย'}</span>
                         ))}
                       </div>
                       <Button disabled={!selectedTargets[0]} onClick={() => { const target = selectedTargets[0]; if (!target) return; void runAction('night-action', async () => { await sendWerewolfPackSignal(room.code, activeTurn.phaseId, target, await getServerNow()); }); }} variant="ghost">ส่งสัญญาณเป้าหมาย</Button>
-                      <div className="werewolf-game__chat">
+                      <div className="game__chat">
                         {Object.entries(packChannel?.messages ?? {}).sort(([, a], [, b]) => a.createdAt - b.createdAt).map(([id, message]) => <div key={id}><b>{room.players[message.senderUid]?.name ?? 'หมาป่า'}:</b> {message.text}</div>)}
                       </div>
-                      <div className="werewolf-game__role-add">
+                      <div className="game__role-add">
                         <input maxLength={180} onChange={(event) => { setPackMessage(event.currentTarget.value); }} placeholder="ข้อความลับถึงฝูง" value={packMessage} />
                         <Button disabled={!packMessage.trim()} onClick={() => { const text = packMessage; void runAction('night-action', async () => { await sendWerewolfPackMessage(room.code, activeTurn.phaseId, text, await getServerNow()); setPackMessage(''); }); }} variant="secondary">ส่ง</Button>
                       </div>
                     </div>
                   ) : null}
-                  <div className="werewolf-game__actions">
+                  <div className="game__actions">
                     {activeTurn.behavior.optional ? <Button disabled={busyAction === 'night-action'} onClick={() => { handleNightAction(true); }} variant="ghost">ไม่ใช้ความสามารถ</Button> : null}
                     <Button
                       disabled={
@@ -373,35 +384,35 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
           ) : null}
 
           {room.state.phase === 'dayDiscussion' ? (
-            <section className="werewolf-game__stack">
+            <section className="game__stack">
               <h2>รุ่งเช้า · คืนที่ {room.state.night}</h2>
               {room.state.morningDeathIds.length === 0
-                ? <div className="werewolf-game__notice">คืนนี้ไม่มีผู้ถูกกำจัด</div>
-                : <div className="werewolf-game__deaths">ถูกกำจัด: {room.state.morningDeathIds.map((id) => candidateName(id)).join(', ')}</div>}
+                ? <div className="game__notice">คืนนี้ไม่มีผู้ถูกกำจัด</div>
+                : <div className="game__deaths">{room.state.morningDeathIds.map((id) => <Avatar key={id} mood="dead" seed={id} />)}ถูกกำจัด: {room.state.morningDeathIds.map((id) => candidateName(id)).join(', ')}</div>}
               <p>พูดคุย วิเคราะห์ และห้ามเปิดเผย Role ที่ระบบยังไม่เปิด</p>
               {isHost && room.state.night === 1 && room.state.firstNightNoElimination
                 ? <Button loading={busyAction === 'continue'} onClick={handleContinue}>ข้ามโหวตและเริ่มคืนที่ 2</Button>
                 : isHost ? <Button loading={busyAction === 'vote-start'} onClick={() => { void runAction('vote-start', async () => { await startWerewolfVoting(room.code, await getServerNow()); }); }}>เริ่มโหวต</Button>
-                  : <div className="werewolf-game__notice">รอ Host เริ่มโหวต</div>}
+                  : <div className="game__notice">รอ Host เริ่มโหวต</div>}
             </section>
           ) : null}
 
           {nominationState ? (
-            <section className="werewolf-game__stack">
+            <section className="game__stack">
               <h2>เสนอชื่อผู้ถูกประหาร</h2>
               {isAlive ? (
                 <>
                   <TargetGrid allowSelf={false} currentPlayerId={currentPlayerId} excluded={[]} onToggle={(id) => { setNomination({ voteId: nominationState.voteId, targetId: id }); }} players={room.players} selected={nomination?.voteId === nominationState.voteId ? [nomination.targetId] : []} />
                   <Button disabled={!nomination?.targetId || ownVoteLocked} loading={busyAction === 'nominate'} onClick={() => { if (!nomination?.targetId) return; void runAction('nominate', async () => { await submitWerewolfNomination(room.code, nominationState.voteId, nomination.targetId, await getServerNow()); setSubmittedVoteId(nominationState.voteId); }); }}>{ownVoteLocked ? 'ล็อกคะแนนแล้ว' : 'ส่งคะแนนลับ'}</Button>
                 </>
-              ) : <div className="werewolf-game__notice">ผู้เล่นที่ตายแล้วโหวตไม่ได้</div>}
-              <div className="werewolf-game__progress">ส่งแล้ว {voteReceiptCount} / {nominationState.alivePlayerIds.length}</div>
+              ) : <div className="game__notice">ผู้เล่นที่ตายแล้วโหวตไม่ได้</div>}
+              <div className="game__progress">ส่งแล้ว {voteReceiptCount} / {nominationState.alivePlayerIds.length}</div>
               {isHost ? <Button loading={busyAction === 'nomination-close'} onClick={handleCloseNominations} variant="secondary">ปิดรอบและเปิดผล</Button> : null}
             </section>
           ) : null}
 
           {defenseState ? (
-            <section className="werewolf-game__stack">
+            <section className="game__stack">
               <h2>{candidateName(defenseState.candidateUid)} แก้ตัว</h2>
               <p>คะแนนเสนอชื่อ {defenseState.score} · เปิดคะแนนรอบแรกแล้ว</p>
               <Timer endsAt={defenseState.defenseEndsAt} label="เวลาแก้ตัว" onExpire={isHost ? () => { void runAction('confirmation-start', async () => { await startWerewolfConfirmation(room.code, await getServerNow()); }); } : undefined} />
@@ -410,10 +421,10 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
           ) : null}
 
           {confirmationState ? (
-            <section className="werewolf-game__stack">
+            <section className="game__stack">
               <h2>กำจัด {candidateName(confirmationState.candidateUid)} หรือไม่?</h2>
               {isAlive ? (
-                <div className="werewolf-game__actions">
+                <div className="game__actions">
                   {(['eliminate', 'pardon'] as const).map((choice) => (
                     <Button
                       disabled={ownConfirmLocked || (secret?.role.name === 'Pacifist' && choice === 'eliminate') || (secret?.role.name === 'Villager Idiot' && choice === 'pardon')}
@@ -424,17 +435,17 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
                   ))}
                   <Button disabled={!confirmation || ownConfirmLocked} loading={busyAction === 'confirm'} onClick={() => { if (!confirmation) return; void runAction('confirm', async () => { await submitWerewolfConfirmation(room.code, confirmationState.confirmId, confirmation.choice, await getServerNow()); setSubmittedConfirmId(confirmationState.confirmId); }); }}>ส่งคะแนนลับ</Button>
                 </div>
-              ) : <div className="werewolf-game__notice">ผู้เล่นที่ตายแล้วโหวตไม่ได้</div>}
-              <div className="werewolf-game__progress">ส่งแล้ว {confirmReceiptCount} / {confirmationState.alivePlayerIds.length}</div>
+              ) : <div className="game__notice">ผู้เล่นที่ตายแล้วโหวตไม่ได้</div>}
+              <div className="game__progress">ส่งแล้ว {confirmReceiptCount} / {confirmationState.alivePlayerIds.length}</div>
               {isHost ? <Button loading={busyAction === 'confirmation-close'} onClick={handleCloseConfirmation} variant="secondary">ปิดรอบและตัดสิน</Button> : null}
             </section>
           ) : null}
 
           {room.state.phase === 'execution' ? (
-            <section className="werewolf-game__stack">
+            <section className="game__stack">
               <h2>{room.state.eliminated ? `${candidateName(room.state.candidateUid)} ถูกกำจัด` : 'ไม่มีผู้ถูกกำจัด'}</h2>
               <p>กำจัด {room.state.eliminateCount} · ให้อภัย {room.state.pardonCount}{room.state.princeProtected ? ' · Prince ใช้สิทธิ์รอด' : ''}</p>
-              <div className="werewolf-game__notice">ไม่เปิดเผย Role ตามกติกา legacy</div>
+              <div className="game__notice">ไม่เปิดเผย Role ตามกติกา legacy</div>
               {isHost ? (
                 <>
                   <Button loading={busyAction === 'continue'} onClick={handleContinue}>เริ่มคืนถัดไป</Button>
@@ -448,10 +459,10 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
           ) : null}
 
           {room.state.phase === 'result' ? (
-            <section className="werewolf-game__winner">
-              <span>GAME OVER</span><h2>{room.state.winnerLabel} ชนะ</h2>
+            <section className="game__winner">
+              <div className="splash"><Burst /><h2 className="lettering">{room.state.winnerLabel} ชนะ</h2></div>
               {room.state.lastEliminatedIds.length > 0
-                ? <div className="werewolf-game__deaths">ถูกกำจัดล่าสุด: {room.state.lastEliminatedIds.map((id) => candidateName(id)).join(', ')}</div>
+                ? <div className="game__deaths">{room.state.lastEliminatedIds.map((id) => <Avatar key={id} mood="dead" seed={id} />)}ถูกกำจัดล่าสุด: {room.state.lastEliminatedIds.map((id) => candidateName(id)).join(', ')}</div>
                 : null}
               <p>จบเกมโดยยังไม่ส่ง Role ของคนอื่นมาเปิดที่หน้าจอนี้</p>
               {isHost ? <Button loading={busyAction === 'reset'} onClick={() => { void runAction('reset', async () => { await resetWerewolfGame(room.code); setRoleKeys([]); setManualActiveRoleKeys([]); }); }} variant="secondary">จัดเกมใหม่</Button> : null}
@@ -459,10 +470,10 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
           ) : null}
         </section>
 
-        <aside className="werewolf-game__panel werewolf-game__stack">
+        <aside className="game__panel game__stack">
           {secret ? (
             <Button onClick={() => { setSecretOpen(true); }} variant="secondary">
-              🔒 ดู Role ของฉัน{secret.lastResult?.night === room.state.night ? ' · มีผลใหม่' : ''}
+              <Icon name="lock" /> ดู Role ของฉัน{secret.lastResult?.night === room.state.night ? ' · มีผลใหม่' : ''}
             </Button>
           ) : null}
           <h2>ผู้เล่น ({alivePlayerIds.length} มีชีวิต / {playerIds.length})</h2>
@@ -471,12 +482,12 @@ export function WerewolfGame({ room, currentPlayerId }: WerewolfGameProps) {
             players={room.players}
             {...(isHost && room.state.phase === 'lobby' ? { onRemove: handleRemovePlayer } : {})}
           />
-          <div className="werewolf-game__legend"><span>● มีชีวิต</span><span>☠ ถูกกำจัด</span><span>🔒 ไม่เปิดเผย Role</span></div>
+          
         </aside>
       </div>
 
       <Modal closeLabel="ซ่อนการ์ด" onClose={() => { setSecretOpen(false); }} open={secretOpen && Boolean(secret)} title="การ์ดลับของคุณ">
-        {secret ? <SecretCard isAlive={isAlive} players={room.players} secret={secret} /> : null}
+        {secret ? <SecretReveal><SecretCard isAlive={isAlive} players={room.players} secret={secret} /></SecretReveal> : null}
       </Modal>
     </main>
   );
@@ -492,13 +503,13 @@ interface TargetGridProps {
 }
 
 function TargetGrid({ allowSelf, currentPlayerId, excluded, onToggle, players, selected }: TargetGridProps) {
-  return <div className="werewolf-game__targets">{Object.entries(players).filter(([, target]) => target.alive).map(([id, target]) => (
-    <button className={selected.includes(id) ? 'werewolf-game__target werewolf-game__target--selected' : 'werewolf-game__target'} disabled={excluded.includes(id) || (!allowSelf && id === currentPlayerId)} key={id} onClick={() => { onToggle(id); }} type="button">{target.name}</button>
+  return <div className="game__targets">{Object.entries(players).filter(([, target]) => target.alive).map(([id, target]) => (
+    <button className={selected.includes(id) ? 'game__target game__target--selected' : 'game__target'} disabled={excluded.includes(id) || (!allowSelf && id === currentPlayerId)} key={id} onClick={() => { onToggle(id); }} type="button"><Avatar seed={id} />{target.name}</button>
   ))}</div>;
 }
 
 function ManualRoleSelector({ keys, selected, onChange }: { keys: readonly string[]; selected: readonly string[]; onChange: (keys: string[]) => void }) {
-  return <fieldset className="werewolf-game__manual"><legend>Role manual ที่ให้ตื่นคืนนี้</legend>{keys.map((key) => <label key={key}><input checked={selected.includes(key)} onChange={(event) => { onChange(event.currentTarget.checked ? [...selected, key] : selected.filter((value) => value !== key)); }} type="checkbox" /> {currentRoleLabel(key)}</label>)}</fieldset>;
+  return <fieldset className="game__manual"><legend>Role manual ที่ให้ตื่นคืนนี้</legend>{keys.map((key) => <label key={key}><input checked={selected.includes(key)} onChange={(event) => { onChange(event.currentTarget.checked ? [...selected, key] : selected.filter((value) => value !== key)); }} type="checkbox" /> {currentRoleLabel(key)}</label>)}</fieldset>;
 }
 
 export * from './data/roles';

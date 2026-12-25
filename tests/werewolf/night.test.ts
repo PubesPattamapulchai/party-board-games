@@ -97,7 +97,7 @@ describe('roles that learn something', () => {
     await game.act(seer, [wolf]);
     await game.advance();
     expect(game.secretOf(seer).lastResult).toEqual({ night: 1, text: `${wolf} เป็นมนุษย์หมาป่า` });
-    expect((await game.screen(seer)).buttons).toContain('🔒 ดู Role ของฉัน · มีผลใหม่');
+    expect((await game.screen(seer)).buttons).toContain('ดู Role ของฉัน · มีผลใหม่');
     await game.advance();
     expect(game.state()).toMatchObject({ phase: 'dayDiscussion' });
     expect(game.secretOf(seer).lastResult?.text).toContain('เป็นมนุษย์หมาป่า');

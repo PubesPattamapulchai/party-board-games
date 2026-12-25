@@ -1,3 +1,5 @@
+import { Avatar } from '../../shared/art/Avatar';
+import { Burst } from '../../shared/art/covers';
 import { Button } from '../../shared/components';
 import type { InsiderResultState, InsiderRoundResultState } from '../../shared/types/insider';
 import type { Player, PlayerId } from '../../shared/types/room';
@@ -47,11 +49,17 @@ export function RoundResultPanel({
   };
 
   return (
-    <section className="insider-game__result insider-game__stack">
-      <h2>{outcomeMessage(state)}</h2>
-      <p>Insider คือ <strong>{nameOf(players, state.insiderUid)}</strong></p>
-      <p>คำลับ: <strong>{state.secretWord}</strong></p>
-      <table className="insider-game__scores">
+    <section className="game__result game__stack">
+      <div className="splash">
+        <Burst />
+        <Avatar mood={state.outcome === 'insider-identified' ? 'sad' : 'smug'} seed={state.insiderUid} />
+        <h2 className="lettering">{outcomeMessage(state)}</h2>
+      </div>
+      <div className="game__facts">
+        <p>Insider คือ <strong>{nameOf(players, state.insiderUid)}</strong></p>
+        <p>คำลับ: <strong>{state.secretWord}</strong></p>
+      </div>
+      <table className="game__scores">
         <thead>
           <tr><th scope="col">ผู้เล่น</th><th scope="col">โหวต</th><th scope="col">รอบนี้</th><th scope="col">รวม</th></tr>
         </thead>
@@ -59,8 +67,8 @@ export function RoundResultPanel({
           {[...voters, masterUid].map((playerId) => {
             const points = gained[playerId] ?? 0;
             return (
-              <tr className={points > 0 ? 'insider-game__row--gained' : undefined} key={playerId}>
-                <th scope="row">{nameOf(players, playerId)}</th>
+              <tr className={points > 0 ? 'game__row--gained' : undefined} key={playerId}>
+                <th scope="row"><span className="game__who"><Avatar seed={playerId} />{nameOf(players, playerId)}</span></th>
                 <td>{voteOf(playerId)}</td>
                 <td>{points > 0 ? `+${String(points)}` : '0'}</td>
                 <td>{match.scores[playerId] ?? 0}</td>
@@ -70,7 +78,7 @@ export function RoundResultPanel({
         </tbody>
       </table>
       {isHost ? (
-        <div className="insider-game__stack">
+        <div className="game__stack">
           {isLastRound ? (
             <Button loading={busy} onClick={onFinish}>ดูอันดับ</Button>
           ) : (
@@ -83,7 +91,7 @@ export function RoundResultPanel({
           )}
         </div>
       ) : (
-        <div className="insider-game__status">
+        <div className="game__status">
           {isLastRound ? 'รอ Host เปิดอันดับ' : 'รอ Host เริ่มรอบถัดไป'}
         </div>
       )}
@@ -100,19 +108,30 @@ export interface MatchResultPanelProps {
 }
 
 export function MatchResultPanel({ state, players, isHost, busy, onReset }: MatchResultPanelProps) {
+  const standings = rankInsiderPlayers(state.match);
+  const losers = standings.filter((standing) => standing.isLoser);
   return (
-    <section className="insider-game__result insider-game__stack">
+    <section className="game__result game__stack">
       <h2>จบแมตช์ · {state.roundNumber} รอบ</h2>
-      <table className="insider-game__scores insider-game__scores--final">
+      <div className="splash splash--losers">
+        <Burst />
+        <p className="lettering">แต้มน้อยสุด!</p>
+        <ul className="splash__cast">
+          {losers.map(({ playerId }) => (
+            <li key={playerId}><Avatar mood="sad" seed={playerId} /><span>{nameOf(players, playerId)}</span></li>
+          ))}
+        </ul>
+      </div>
+      <table className="game__scores game__scores--final">
         <thead>
           <tr><th scope="col">อันดับ</th><th scope="col">ผู้เล่น</th><th scope="col">แต้ม</th></tr>
         </thead>
         <tbody>
-          {rankInsiderPlayers(state.match).map(({ playerId, rank, score, isLoser }) => (
-            <tr className={isLoser ? 'insider-game__row--loser' : undefined} key={playerId}>
+          {standings.map(({ playerId, rank, score, isLoser }) => (
+            <tr className={isLoser ? 'game__row--loser' : undefined} key={playerId}>
               <td>{rank}</td>
-              <th scope="row">{nameOf(players, playerId)}</th>
-              <td>{score}{isLoser ? <span className="insider-game__loser">แพ้</span> : null}</td>
+              <th scope="row"><span className="game__who"><Avatar mood={isLoser ? 'sad' : 'calm'} seed={playerId} />{nameOf(players, playerId)}</span></th>
+              <td>{score}{isLoser ? <span className="game__loser">แพ้</span> : null}</td>
             </tr>
           ))}
         </tbody>
@@ -120,7 +139,7 @@ export function MatchResultPanel({ state, players, isHost, busy, onReset }: Matc
       {isHost ? (
         <Button loading={busy} onClick={onReset}>เล่นแมตช์ใหม่</Button>
       ) : (
-        <div className="insider-game__status">รอ Host เปิดแมตช์ใหม่</div>
+        <div className="game__status">รอ Host เปิดแมตช์ใหม่</div>
       )}
     </section>
   );

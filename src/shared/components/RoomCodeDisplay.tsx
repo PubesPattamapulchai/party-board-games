@@ -11,7 +11,7 @@ export interface RoomCodeDisplayProps {
 export function RoomCodeDisplay({
   code,
   className = '',
-  copyLabel = 'Copy room code',
+  copyLabel = 'คัดลอกรหัส',
 }: RoomCodeDisplayProps) {
   const [copied, setCopied] = useState(false);
 
@@ -29,9 +29,9 @@ export function RoomCodeDisplay({
 
   return (
     <div className={['room-code', className].filter(Boolean).join(' ')}>
-      <span className="room-code__label">Room code</span>
-      <output aria-label="Room code" className="room-code__value">
-        {code}
+      <span className="room-code__label">รหัสห้อง</span>
+      <output aria-label={`รหัสห้อง ${code}`} className="room-code__value">
+        {Array.from(code).map((character, index) => <span key={`${character}${String(index)}`}>{character}</span>)}
       </output>
       <Button
         onClick={() => {
@@ -39,7 +39,7 @@ export function RoomCodeDisplay({
         }}
         variant="secondary"
       >
-        {copied ? 'Copied' : copyLabel}
+        {copied ? 'คัดลอกแล้ว' : copyLabel}
       </Button>
     </div>
   );

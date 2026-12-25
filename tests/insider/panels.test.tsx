@@ -156,7 +156,7 @@ describe('VotingPanel', () => {
   });
 
   it('locks after voting', () => {
-    expect(panel('D').buttons).toEqual(['บี (disabled)', 'ซี (disabled)', 'ล็อกคะแนนแล้ว ✓ (disabled)']);
+    expect(panel('D').buttons).toEqual(['บี (disabled)', 'ซี (disabled)', 'ล็อกคะแนนแล้ว (disabled)']);
   });
 
   it('shows everyone how many votes are in', () => {

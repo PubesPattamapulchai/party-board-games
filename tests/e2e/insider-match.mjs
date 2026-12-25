@@ -1,18 +1,17 @@
 // Plays Insider in real browser windows and compares every screen with a score kept by hand.
 // Usage: npm run test:e2e   (set E2E_SHOTS to a folder to keep screenshots)
 import assert from 'node:assert/strict';
-import { button, openTable, see } from './support/table.mjs';
+import { button, openTable, peek, see } from './support/table.mjs';
 
-const NAMES = ['โฮสต์', 'บี', 'ซี', 'ดี'];
+const NAMES = ['โฮสต์', 'สมชายผู้มีชื่อยาวที่สุดในวงเพื่อนกลุ่มนี', 'ซี', 'ดี'];
 const { db, openWindow, createRoom, join, look, close, expectNoProblems } = await openTable();
 
 /** Opens the role card in every window, as the players would. */
 async function readRoles(players) {
   const roles = {};
   for (const { name, page } of players) {
-    await button(page, '🔒 ดูการ์ดลับของฉัน').click();
-    const card = page.getByRole('dialog');
-    const text = await card.innerText();
+    await button(page, 'ดูการ์ดลับของฉัน').click();
+    const text = await peek(page);
     roles[name] = text.includes('มาสเตอร์') ? 'master' : text.includes('อินไซเดอร์') ? 'insider' : 'asker';
     assert.equal(text.includes('คุณไม่ได้รับคำลับ'), roles[name] === 'asker', `card of ${name}`);
     await button(page, 'ซ่อนการ์ด').click();

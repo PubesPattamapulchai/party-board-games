@@ -2,7 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { ErrorBoundary } from './shared/components';
+import './styles/fonts.css';
 import './styles/app.css';
+import './styles/game.css';
 
 const rootElement = document.getElementById('root');
 

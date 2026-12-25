@@ -76,7 +76,6 @@ export function App() {
   return (
     <main className="shell shell--centered">
       <section className="surface empty-state">
-        <span className="eyebrow">404</span>
         <h1>ไม่พบหน้าที่ต้องการ</h1>
         <p>ตรวจสอบลิงก์อีกครั้ง หรือกลับไปเลือกเกมจากหน้าแรก</p>
         <Button onClick={() => { navigate('/'); }}>กลับหน้าแรก</Button>

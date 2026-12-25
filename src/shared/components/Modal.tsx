@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react';
+import { Icon } from '../art/icons';
 import { Button } from './Button';
 
 export interface ModalProps {
@@ -16,7 +17,7 @@ export function Modal({
   open,
   title,
   onClose,
-  closeLabel = 'Close',
+  closeLabel = 'ปิด',
   closeOnBackdrop = true,
   className = '',
 }: ModalProps) {
@@ -62,7 +63,7 @@ export function Modal({
         <header className="modal__header">
           <h2 id={titleId}>{title}</h2>
           <Button aria-label={closeLabel} onClick={onClose} variant="ghost">
-            ×
+            <Icon name="close" />
           </Button>
         </header>
         <div className="modal__content">{children}</div>

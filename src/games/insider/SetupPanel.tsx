@@ -1,3 +1,4 @@
+import { Icon } from '../../shared/art/icons';
 import { Button, PlayerList } from '../../shared/components';
 import type { Player, PlayerId } from '../../shared/types/room';
 import {
@@ -43,7 +44,7 @@ export function SetupPanel({
   onStart,
 }: SetupPanelProps) {
   if (!isHost) {
-    return <div className="insider-game__status">รอ Host ตั้งค่าแมตช์</div>;
+    return <div className="game__status">รอ Host ตั้งค่าแมตช์</div>;
   }
 
   const playerCount = Object.keys(players).length;
@@ -52,42 +53,42 @@ export function SetupPanel({
   const problem = startProblem(playerCount, rounds - wordCount);
 
   return (
-    <section className="insider-game__stack">
+    <section className="game__stack">
       <div>
         <h2>ผู้เล่น {playerCount} คน</h2>
-        <p className="insider-game__hint">นำคนที่ไม่ได้เล่นออกก่อนเริ่ม ทุกคนที่เหลือจะได้เป็น Master</p>
+        <p className="game__hint">นำคนที่ไม่ได้เล่นออกก่อนเริ่ม ทุกคนที่เหลือจะได้เป็น Master</p>
       </div>
       <PlayerList currentPlayerId={hostUid} onRemove={onRemove} players={players} />
 
-      <div className="insider-game__loops">
+      <div className="game__loops">
         <strong id="insider-loops">เล่นกี่วน?</strong>
-        <div aria-labelledby="insider-loops" className="insider-game__stepper" role="group">
+        <div aria-labelledby="insider-loops" className="game__stepper" role="group">
           <button
             aria-label="ลดจำนวนวน"
-            className="insider-game__step"
+            className="game__step"
             disabled={loops <= INSIDER_LOOP_LIMITS.min}
             onClick={() => { onLoopsChange(loops - 1); }}
             type="button"
           >
-            −
+            <Icon name="minus" />
           </button>
           <output aria-live="polite">{loops} วน</output>
           <button
             aria-label="เพิ่มจำนวนวน"
-            className="insider-game__step"
+            className="game__step"
             disabled={loops >= INSIDER_LOOP_LIMITS.max}
             onClick={() => { onLoopsChange(loops + 1); }}
             type="button"
           >
-            +
+            <Icon name="plus" />
           </button>
         </div>
       </div>
-      <p className="insider-game__hint">
+      <p className="game__hint">
         {playerCount} คน × {loops} วน = {rounds} รอบ · ถามและโหวตไม่เกิน {rounds * ROUND_MINUTES} นาที
       </p>
 
-      <details className="insider-game__deck">
+      <details className="game__deck">
         <summary>คลังคำลับ {wordCount.toLocaleString('th-TH')} คำ · แตะเพื่อแก้ไข</summary>
         <textarea
           aria-label="คลังคำลับ"
@@ -97,7 +98,7 @@ export function SetupPanel({
         <small>หนึ่งคำต่อบรรทัด คำซ้ำนับครั้งเดียว</small>
       </details>
 
-      {problem ? <div className="insider-game__status" role="status">{problem}</div> : null}
+      {problem ? <div className="game__status" role="status">{problem}</div> : null}
       <Button disabled={problem !== null} loading={busy} onClick={onStart}>เริ่มแมตช์</Button>
     </section>
   );

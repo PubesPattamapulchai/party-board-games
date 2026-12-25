@@ -3,4 +3,5 @@ export * from './ErrorBoundary';
 export * from './Modal';
 export * from './PlayerList';
 export * from './RoomCodeDisplay';
+export * from './SecretReveal';
 export * from './Timer';

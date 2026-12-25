@@ -27,7 +27,7 @@ export function Button({
       disabled={disabled || loading}
       type={type}
     >
-      {loading ? 'Loading…' : children}
+      {loading ? 'กำลังทำ…' : children}
     </button>
   );
 }

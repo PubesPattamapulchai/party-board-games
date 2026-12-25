@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Navigate } from '../App';
 import { firebaseAuth } from '../lib/firebase';
+import { Icon } from '../shared/art/icons';
 import { Button } from '../shared/components';
 import { useRoom } from '../shared/hooks/useRoom';
 import { joinRoom, leaveRoom, removePlayer, trackPresence } from '../shared/services/roomService';
@@ -116,8 +117,7 @@ export function Room({ navigate, roomCode }: RoomProps) {
     return (
       <main className="shell shell--centered join-page">
         <section className="surface join-card">
-          <button className="text-link" onClick={() => { navigate('/'); }} type="button">← หน้าแรก</button>
-          <span className="eyebrow">JOIN ROOM</span>
+          <button className="text-link" onClick={() => { navigate('/'); }} type="button"><Icon name="left" /> หน้าแรก</button>
           <h1>เข้าห้อง {normalizedCode}</h1>
           <p>ใส่ชื่อของคุณเพื่อเข้าร่วมเกม</p>
           <label className="field-label">ชื่อผู้เล่น

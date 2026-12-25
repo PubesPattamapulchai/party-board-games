@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Modal, PlayerList, RoomCodeDisplay, Timer } from '../../shared/components';
+import { Avatar } from '../../shared/art/Avatar';
+import { Burst } from '../../shared/art/covers';
+import { Icon } from '../../shared/art/icons';
+import { Button, Modal, PlayerList, RoomCodeDisplay, SecretReveal, Timer } from '../../shared/components';
 import {
   beginSpyfallAccusation,
   finishSpyfallRound,
@@ -29,7 +32,6 @@ import type {
   SpyfallGuessSelection,
   SpyfallVoteSelection,
 } from './types';
-import './styles.css';
 
 type BusyAction = 'remove' | 'start' | 'accuse' | 'vote' | 'guess' | 'finish' | null;
 
@@ -300,8 +302,8 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
 
   const missingPlayers = playerIds.length < SPYFALL_MINIMUM_PLAYERS;
   const startControls = isHost ? (
-    <div className="spyfall-game__stack">
-      <label className="spyfall-game__duration">
+    <div className="game__stack">
+      <label className="game__duration">
         เวลาต่อรอบ
         <select
           onChange={(event) => { setDurationSeconds(Number(event.currentTarget.value)); }}
@@ -313,7 +315,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
         </select>
       </label>
       {missingPlayers ? (
-        <div className="spyfall-game__status" role="status">
+        <div className="game__status" role="status">
           ต้องมีอย่างน้อย {SPYFALL_MINIMUM_PLAYERS} คน (ตอนนี้ {playerIds.length} คน)
         </div>
       ) : null}
@@ -324,23 +326,20 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
   ) : null;
 
   if (!currentPlayer) {
-    return <div className="spyfall-game__error">ไม่พบผู้เล่นปัจจุบันในห้องนี้</div>;
+    return <div className="game__error">ไม่พบผู้เล่นปัจจุบันในห้องนี้</div>;
   }
 
   return (
-    <main className="spyfall-game">
-      <header className="spyfall-game__header">
-        <div className="spyfall-game__logo" aria-hidden="true">
-          🕵️
-        </div>
+    <main className="game game--spyfall" data-phase={room.state.status}>
+      <header className="game__header">
         <div>
-          <h1>Spyfall Connected</h1>
+          <h1 className="lettering">Spyfall</h1>
           <p>ถามให้จับพิรุธ แต่อย่าเผยสถานที่ให้ Spy รู้ตัว</p>
         </div>
       </header>
 
       {error ? (
-        <div className="spyfall-game__error" role="alert">
+        <div className="game__error" role="alert">
           {error.message}
           <Button
             onClick={() => {
@@ -353,16 +352,16 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
         </div>
       ) : null}
 
-      <div className="spyfall-game__grid">
-        <section className="spyfall-game__panel spyfall-game__stack">
-          <div className="spyfall-game__room-row">
+      <div className="game__grid">
+        <section className="game__panel game__stack">
+          <div className="game__room-row">
             <RoomCodeDisplay code={room.code} copyLabel="คัดลอกรหัส" />
             <Button onClick={handleCopyPlayerLink} variant="secondary">
-              {linkCopied ? 'คัดลอกแล้ว ✓' : 'คัดลอกลิงก์ผู้เล่น'}
+              {linkCopied ? 'คัดลอกแล้ว' : 'คัดลอกลิงก์ผู้เล่น'}
             </Button>
           </div>
 
-          <div className="spyfall-game__pills">
+          <div className="game__pills">
             <span>{isHost ? 'Host' : 'Player'}</span>
             <span>คุณ: {currentPlayer.name}</span>
             <span>{currentPlayer.connected ? 'ออนไลน์' : 'ออฟไลน์'}</span>
@@ -375,17 +374,17 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
               }}
               variant="secondary"
             >
-              🔒 แตะเพื่อดูการ์ดลับ
+              <Icon name="lock" /> ดูการ์ดลับของฉัน
             </Button>
           ) : (
-            <div className="spyfall-game__status">รอ Host เริ่มรอบ</div>
+            <div className="game__status">รอ Host เริ่มรอบ</div>
           )}
 
           {room.state.status === 'playing' ? (
-            <div className="spyfall-game__stack">
+            <div className="game__stack">
               <Timer endsAt={room.state.endsAt} onExpire={handleTimerExpire} />
               {isHost ? (
-                <div className="spyfall-game__actions">
+                <div className="game__actions">
                   <Button
                     onClick={() => {
                       setAccusationOpen(true);
@@ -403,17 +402,18 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
           ) : null}
 
           {accusationState ? (
-            <div className="spyfall-game__vote spyfall-game__stack">
+            <div className="game__vote game__stack">
+              <Avatar mood={isSuspect ? 'sad' : 'smug'} seed={accusationState.suspectUid} />
               <h2>
                 {room.players[accusationState.suspectUid]?.name ?? 'ผู้เล่น'} เป็น Spy หรือไม่?
               </h2>
               {isSuspect ? (
-                <div className="spyfall-game__status">
+                <div className="game__status">
                   คุณถูกกล่าวหาว่าเป็น Spy และไม่มีสิทธิ์โหวตในข้อกล่าวหานี้
                 </div>
               ) : (
                 <>
-                  <div className="spyfall-game__actions">
+                  <div className="game__actions">
                     {(['yes', 'no'] satisfies SpyfallVote['choice'][]).map((choice) => (
                       <Button
                         disabled={voteLocked}
@@ -427,7 +427,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
                         variant={choice === 'yes' ? 'danger' : 'secondary'}
                       >
                         {choice === 'yes' ? 'ใช่ เป็น Spy' : 'ไม่ใช่'}
-                        {selectedVoteChoice === choice && !voteLocked ? ' ✓' : ''}
+                        {selectedVoteChoice === choice && !voteLocked ? <Icon name="check" /> : null}
                       </Button>
                     ))}
                   </div>
@@ -436,14 +436,14 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
                     loading={busyAction === 'vote'}
                     onClick={handleSubmitVote}
                   >
-                    {voteLocked ? 'ล็อกคะแนนแล้ว ✓' : 'ล็อกคะแนน'}
+                    {voteLocked ? 'ล็อกคะแนนแล้ว' : 'ล็อกคะแนน'}
                   </Button>
                 </>
               )}
 
               {isHost && voteTally ? (
-                <div className="spyfall-game__stack">
-                  <div className="spyfall-game__status">
+                <div className="game__stack">
+                  <div className="game__status">
                     ส่งแล้ว {String(voteTally.eligibleVoterIds.length - voteTally.missingVoterIds.length)}/
                     {String(voteTally.eligibleVoterIds.length)} คน
                   </div>
@@ -456,16 +456,16 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
           ) : null}
 
           {playingRoundId && privateState?.isSpy ? (
-            <section className="spyfall-game__guess spyfall-game__stack">
+            <section className="game__guess game__stack">
               <h2>คุณเป็น Spy — เดาสถานที่</h2>
               <p>เลือกได้หนึ่งครั้งต่อรอบ เดาถูก Spy ชนะ เดาผิดฝ่ายผู้เล่นชนะ</p>
-              <div className="spyfall-game__locations">
+              <div className="game__locations">
                 {SPYFALL_LOCATIONS.map((location) => (
                   <button
                     className={
                       selectedGuess === location.name
-                        ? 'spyfall-game__location spyfall-game__location--selected'
-                        : 'spyfall-game__location'
+                        ? 'game__location game__location--selected'
+                        : 'game__location'
                     }
                     disabled={guessSubmitted}
                     key={location.name}
@@ -493,7 +493,11 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
           ) : null}
 
           {room.state.status === 'result' ? (
-            <section className="spyfall-game__result spyfall-game__stack">
+            <section className="game__result game__stack">
+              <div className="splash">
+                <Burst />
+                <h2 className="lettering">{room.state.winner === 'spy' ? 'Spy ชนะ!' : 'ฝ่ายผู้เล่นชนะ!'}</h2>
+              </div>
               <strong>{room.state.resultText}</strong>
               {startControls}
             </section>
@@ -502,7 +506,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
           {room.state.status === 'lobby' ? startControls : null}
         </section>
 
-        <aside className="spyfall-game__panel spyfall-game__stack">
+        <aside className="game__panel game__stack">
           <h2>ผู้เล่น ({String(playerIds.length)} คน)</h2>
           <PlayerList
             currentPlayerId={currentPlayerId}
@@ -511,7 +515,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
               ? { onRemove: handleRemovePlayer }
               : {})}
           />
-          <div className="spyfall-game__status">
+          <div className="game__status">
             ผู้เล่นทั่วไปเห็นสถานที่เดียวกันและบทบาทย่อยของตัวเอง ส่วน Spy ไม่รู้สถานที่
           </div>
         </aside>
@@ -524,18 +528,18 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
         open={secretOpen && hasCurrentSecret}
         title="การ์ดลับของคุณ"
       >
-        {privateState?.isSpy ? (
-          <div className="spyfall-game__secret spyfall-game__secret--spy">
-            <strong>🕵️ SPY</strong>
+        <SecretReveal>{privateState?.isSpy ? (
+          <div className="game__secret game__secret--spy">
+            <strong>SPY</strong>
             <p>คุณไม่รู้สถานที่ ฟังคำตอบและหาจังหวะเดาสถานที่</p>
           </div>
         ) : privateState ? (
-          <div className="spyfall-game__secret">
+          <div className="game__secret">
             <span>สถานที่</span>
             <strong>{privateState.location}</strong>
             <p>บทบาทของคุณ: {privateState.role}</p>
           </div>
-        ) : null}
+        ) : null}</SecretReveal>
       </Modal>
 
       <Modal
@@ -545,7 +549,7 @@ export function SpyfallGame({ room, currentPlayerId }: SpyfallGameProps) {
         open={accusationOpen && isHost && room.state.status === 'playing'}
         title="กล่าวหาใครว่าเป็น Spy?"
       >
-        <div className="spyfall-game__stack">
+        <div className="game__stack">
           <select
             aria-label="ผู้ต้องสงสัย"
             onChange={(event) => {

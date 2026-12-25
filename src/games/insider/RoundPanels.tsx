@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Avatar } from '../../shared/art/Avatar';
 import { Button, Modal, Timer } from '../../shared/components';
 import type {
   InsiderPrivateState,
@@ -18,14 +19,14 @@ function nameOf(players: Players, playerId: PlayerId): string {
 }
 
 function AwaitingHost() {
-  return <div className="insider-game__status" role="status">รอเครื่อง Host สรุปผล…</div>;
+  return <div className="game__status" role="status">รอเครื่อง Host สรุปผล…</div>;
 }
 
 export function MatchBar({ state, players }: { state: InsiderRoundState; players: Players }) {
   const { match, roundNumber, masterUid } = state;
   const next = roundNumber < match.totalRounds ? masterForRound(match, roundNumber + 1) : null;
   return (
-    <p className="insider-game__match-bar">
+    <p className="game__match-bar">
       รอบ {roundNumber}/{match.totalRounds} · Master: <strong>{nameOf(players, masterUid)}</strong>
       {next ? ` · ต่อไป: ${nameOf(players, next)}` : ''}
     </p>
@@ -49,13 +50,13 @@ export function QuestionPanel({
   const close = (): void => { setAnswer(null); };
 
   return (
-    <section className="insider-game__phase insider-game__stack">
+    <section className="game__phase game__stack">
       <h2>{isMaster ? 'ตอบคำถามของทุกคน' : 'ถาม Master เพื่อหาคำลับ'}</h2>
       <Timer endsAt={state.endsAt} label="เวลาถามที่เหลือ" />
       {isMaster ? (
         <>
           <p>เมื่อมีคนตอบถูก หรือทุกคนยอมแพ้ ให้กดบอกผล</p>
-          <div className="insider-game__actions">
+          <div className="game__actions">
             <Button disabled={awaitingHost} onClick={() => { setAnswer(true); }}>เจอคำแล้ว</Button>
             <Button disabled={awaitingHost} onClick={() => { setAnswer(false); }} variant="secondary">หาไม่เจอ</Button>
           </div>
@@ -63,7 +64,7 @@ export function QuestionPanel({
       ) : null}
       {awaitingHost ? <AwaitingHost /> : null}
       {isHost && !awaitingHost ? (
-        <div className="insider-game__host-tools">
+        <div className="game__host-tools">
           <Button loading={busy} onClick={onSkip} variant="ghost">ข้ามรอบนี้</Button>
           <small>ใช้เมื่อ Master ไม่อยู่ ทุกคนได้ 0 แต้ม</small>
         </div>
@@ -75,7 +76,7 @@ export function QuestionPanel({
         open={answer !== null && !awaitingHost}
         title={answer ? 'มีคนตอบคำลับถูกแล้ว?' : 'ทุกคนหาคำไม่เจอ?'}
       >
-        <div className="insider-game__stack">
+        <div className="game__stack">
           <p>{answer ? 'คำลับจะเปิดให้ทุกคนเห็น แล้วไปคุยกันว่าใครคือ Insider' : 'รอบนี้จบทันที และไม่มีใครได้แต้ม'}</p>
           <Button
             loading={busy}
@@ -101,13 +102,13 @@ export interface RevealPanelProps {
 
 export function RevealPanel({ state, isHost, busy, onOpenVoting }: RevealPanelProps) {
   return (
-    <section className="insider-game__phase insider-game__stack">
+    <section className="game__phase game__stack">
       <h2>คำลับคือ “{state.secretWord}”</h2>
       <p>คุยกันว่าใครรู้คำนี้อยู่ก่อนแล้ว พร้อมเมื่อไหร่ค่อยเปิดโหวต</p>
       {isHost ? (
         <Button loading={busy} onClick={onOpenVoting}>เปิดโหวตหา Insider</Button>
       ) : (
-        <div className="insider-game__status">รอ Host เปิดโหวต</div>
+        <div className="game__status">รอ Host เปิดโหวต</div>
       )}
     </section>
   );
@@ -133,21 +134,22 @@ export function VotingPanel({
   const isMaster = state.masterUid === currentPlayerId;
 
   return (
-    <section className="insider-game__phase insider-game__stack">
+    <section className="game__phase game__stack">
       <h2>ใครคือ Insider?</h2>
       <Timer endsAt={state.endsAt} label="เวลาโหวตที่เหลือ" />
       {voters.includes(currentPlayerId) ? (
         <>
-          <div className="insider-game__suspects">
+          <div className="game__suspects">
             {voters.filter((playerId) => playerId !== currentPlayerId).map((playerId) => (
               <button
                 aria-pressed={suspectUid === playerId}
-                className={`insider-game__suspect${suspectUid === playerId ? ' insider-game__suspect--selected' : ''}`}
+                className={`game__suspect${suspectUid === playerId ? ' game__suspect--selected' : ''}`}
                 disabled={locked || awaitingHost}
                 key={playerId}
                 onClick={() => { setSuspectUid(playerId); }}
                 type="button"
               >
+                <Avatar seed={playerId} />
                 {nameOf(players, playerId)}
               </button>
             ))}
@@ -157,15 +159,15 @@ export function VotingPanel({
             loading={busy}
             onClick={() => { if (suspectUid) onVote(suspectUid); }}
           >
-            {locked ? 'ล็อกคะแนนแล้ว ✓' : 'ล็อกคะแนน'}
+            {locked ? 'ล็อกคะแนนแล้ว' : 'ล็อกคะแนน'}
           </Button>
         </>
       ) : (
-        <div className="insider-game__status">
+        <div className="game__status">
           {isMaster ? 'รอบนี้คุณเป็น Master จึงไม่ได้โหวต' : 'แมตช์นี้เริ่มไปแล้ว รอแมตช์หน้า'}
         </div>
       )}
-      <p className="insider-game__hint">
+      <p className="game__hint">
         ส่งแล้ว {receiptIds.filter((playerId) => voters.includes(playerId)).length}/{voters.length} คน
       </p>
       {awaitingHost ? <AwaitingHost /> : null}
@@ -176,14 +178,13 @@ export function VotingPanel({
 export function RoleCard({ secret }: { secret: InsiderPrivateState }) {
   const meta = INSIDER_ROLE_META[secret.role];
   return (
-    <div className={`insider-game__secret insider-game__secret--${secret.role.toLowerCase()}`}>
-      <span aria-hidden="true" className="insider-game__role-icon">{meta.icon}</span>
+    <div className={`game__secret game__secret--${secret.role.toLowerCase()}`}>
       <strong>{meta.labelTh}</strong>
       <p>{meta.description}</p>
       {secret.role === 'CITIZEN' ? (
-        <div className="insider-game__no-secret">คุณไม่ได้รับคำลับ</div>
+        <div className="game__no-secret">คุณไม่ได้รับคำลับ</div>
       ) : (
-        <div className="insider-game__word">
+        <div className="game__word">
           <span>คำลับของรอบนี้</span>
           <strong>{secret.secretWord}</strong>
         </div>

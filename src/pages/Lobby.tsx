@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { CoverArt } from '../shared/art/covers';
+import { Icon } from '../shared/art/icons';
 import { Button, PlayerList, RoomCodeDisplay } from '../shared/components';
 import type { GameRoom, PlayerId } from '../shared/types/room';
 
@@ -11,9 +13,9 @@ export interface LobbyProps {
 }
 
 const GAME_META = {
-  spyfall: { icon: '🕵️', label: 'Spyfall', message: 'รออย่างน้อย 3 คน แล้ว Host ตั้งเวลาและเริ่มรอบ' },
-  insider: { icon: '🎭', label: 'Insider', message: 'ต้องมี 4 คนขึ้นไป แล้ว Host เลือกจำนวนวนและเริ่มแมตช์' },
-  werewolf: { icon: '🌙', label: 'Werewolf', message: 'รอผู้เล่นให้ครบ แล้ว Host จัดลำดับ Role' },
+  spyfall: { minimum: 3, label: 'Spyfall', message: 'รออย่างน้อย 3 คน แล้ว Host ตั้งเวลาและเริ่มรอบ' },
+  insider: { minimum: 4, label: 'Insider', message: 'ต้องมี 4 คนขึ้นไป แล้ว Host เลือกจำนวนวนและเริ่มแมตช์' },
+  werewolf: { minimum: 3, label: 'Werewolf', message: 'รอผู้เล่นให้ครบ แล้ว Host จัดลำดับ Role' },
 } as const;
 
 export function Lobby({ currentPlayerId, onLeave, onStart, onRemove, room }: LobbyProps) {
@@ -23,16 +25,18 @@ export function Lobby({ currentPlayerId, onLeave, onStart, onRemove, room }: Lob
   const connectedCount = Object.values(room.players).filter((player) => player.connected).length;
 
   return (
-    <main className={`shell lobby-page lobby-page--${room.gameType}`}>
+    <main className={`shell lobby-page ground--${room.gameType}`}>
       <header className="page-nav">
-        <button className="brand-link" onClick={onLeave} type="button">✦ Party Board Games</button>
-        <span className="status-pill"><i /> {String(connectedCount)} online</span>
+        <button className="brand-link" onClick={onLeave} type="button"><Icon name="left" /> Party Board Games</button>
+        <span className="status-pill">ออนไลน์ {String(connectedCount)} คน</span>
       </header>
 
       <div className="lobby-layout">
         <section className="surface lobby-hero">
-          <div className="lobby-hero__icon" aria-hidden="true">{meta.icon}</div>
-          <span className="eyebrow">{meta.label} ROOM</span>
+          <div className="lobby-hero__cover">
+            <CoverArt gameType={room.gameType} />
+            <span className="lettering">{meta.label}</span>
+          </div>
           <h1>ห้องพร้อมแล้ว</h1>
           <p>ส่งรหัสนี้ให้เพื่อน แล้วรอทุกคนเข้าห้องก่อนเริ่มเกม</p>
           <RoomCodeDisplay code={room.code} copyLabel="คัดลอกรหัส" />
@@ -40,18 +44,20 @@ export function Lobby({ currentPlayerId, onLeave, onStart, onRemove, room }: Lob
           {isHost ? (
             <Button className="lobby-start" onClick={onStart}>ตั้งค่าและเริ่มเกม</Button>
           ) : (
-            <div className="waiting-indicator"><span /><span /><span /> รอ Host เริ่มเกม</div>
+            <div className="waiting-indicator"><span aria-hidden="true">. . .</span> รอ Host เริ่มเกม</div>
           )}
         </section>
 
         <aside className="surface lobby-players">
           <div className="section-heading">
-            <div><span className="eyebrow">PLAYERS</span><h2>ผู้เล่นในห้อง</h2></div>
+            <h2>ผู้เล่นในห้อง</h2>
             <strong>{String(Object.keys(room.players).length)}</strong>
           </div>
           <PlayerList
             currentPlayerId={currentPlayerId}
+            className="player-list--cast"
             players={room.players}
+            seats={meta.minimum}
             {...(isHost
               ? {
                   onRemove: (playerId: PlayerId) => {
@@ -64,7 +70,7 @@ export function Lobby({ currentPlayerId, onLeave, onStart, onRemove, room }: Lob
               : {})}
           />
           {removeError ? <div className="form-error" role="alert">{removeError}</div> : null}
-          <p className="privacy-note">🔒 การ์ดลับจะแสดงเฉพาะบนหน้าจอของเจ้าของ Role</p>
+          <p className="privacy-note"><Icon name="lock" /> การ์ดลับจะแสดงเฉพาะบนหน้าจอของเจ้าของ Role</p>
         </aside>
       </div>
     </main>

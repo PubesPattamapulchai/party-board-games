@@ -1,6 +1,6 @@
 // Plays Spyfall rounds in real browser windows until a Spy who is not the Host has guessed.
 import assert from 'node:assert/strict';
-import { button, openTable, see } from './support/table.mjs';
+import { button, openTable, peek, see } from './support/table.mjs';
 
 const { db, openWindow, createRoom, join, look, close, expectNoProblems } = await openTable();
 
@@ -21,9 +21,9 @@ try {
   const presence = host.page.locator('li', { hasText: 'บี' });
   db.setConnected(false);
   db.dropConnection(uid);
-  await presence.getByLabel('Offline').waitFor();
+  await presence.getByLabel('ออฟไลน์').waitFor();
   db.setConnected(true);
-  await presence.getByLabel('Online').waitFor();
+  await presence.getByLabel('ออนไลน์').waitFor();
 
   let start = 'เริ่มรอบ';
   let guessed = false;
@@ -34,8 +34,8 @@ try {
     if (round === 0) await look(players, 'spyfall-round');
     const roles = [];
     for (const player of players) {
-      await button(player.page, '🔒 แตะเพื่อดูการ์ดลับ').click();
-      roles.push((await player.page.getByRole('dialog').innerText()).includes('SPY'));
+      await button(player.page, 'ดูการ์ดลับของฉัน').click();
+      roles.push((await peek(player.page)).includes('SPY'));
       await player.page.keyboard.press('Escape');
     }
     assert.equal(roles.filter(Boolean).length, 1, 'exactly one Spy');
@@ -45,7 +45,7 @@ try {
       db.setServerOffset((round + 1) * 361_000);
       for (const { page } of players) await see(page, 'หมดเวลา');
     } else {
-      await spy.page.locator('.spyfall-game__location').first().click();
+      await spy.page.locator('.game__location').first().click();
       await button(spy.page, 'ยืนยันคำตอบ').click();
       for (const { page } of players) await see(page, /Spy เดา(ถูก|ผิด)/u);
       guessed = true;

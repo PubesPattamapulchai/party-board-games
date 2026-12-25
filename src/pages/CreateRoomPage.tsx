@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Navigate } from '../App';
+import { CoverArt } from '../shared/art/covers';
+import { Icon } from '../shared/art/icons';
 import { Button } from '../shared/components';
 import { createRoom } from '../shared/services/roomService';
 import type { GameType } from '../shared/types/room';
@@ -9,10 +11,10 @@ interface CreateRoomPageProps {
   search: string;
 }
 
-const GAME_LABELS: Readonly<Record<GameType, { icon: string; name: string }>> = {
-  spyfall: { icon: '🕵️', name: 'Spyfall' },
-  insider: { icon: '🎭', name: 'Insider' },
-  werewolf: { icon: '🌙', name: 'Werewolf' },
+const GAME_LABELS: Readonly<Record<GameType, string>> = {
+  spyfall: 'Spyfall',
+  insider: 'Insider',
+  werewolf: 'Werewolf',
 };
 
 function parseGameType(search: string): GameType | null {
@@ -67,12 +69,16 @@ export function CreateRoomPage({ navigate, search }: CreateRoomPageProps) {
   };
 
   return (
-    <main className={`shell shell--centered create-page create-page--${gameType}`}>
+    <main className={`shell shell--centered create-page ground--${gameType}`}>
       <section className="surface create-card">
-        <button className="text-link" onClick={() => { navigate('/'); }} type="button">← เลือกเกมอื่น</button>
-        <div className="create-card__icon" aria-hidden="true">{game.icon}</div>
-        <span className="eyebrow">CREATE ROOM</span>
-        <h1>สร้างห้อง {game.name}</h1>
+        <div className="create-card__cover">
+          <CoverArt gameType={gameType} />
+          <span aria-hidden="true" className="lettering">{game}</span>
+        </div>
+        <button className="text-link" onClick={() => { navigate('/'); }} type="button">
+          <Icon name="left" /> เลือกเกมอื่น
+        </button>
+        <h1>สร้างห้อง {game}</h1>
         <p>ใส่ชื่อที่เพื่อนจะเห็นในห้อง รหัสห้องจะถูกสร้างให้อัตโนมัติ</p>
         <label className="field-label">
           ชื่อผู้เล่น

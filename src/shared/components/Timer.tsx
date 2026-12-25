@@ -13,14 +13,14 @@ function formatTime(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-export function Timer({ endsAt, onExpire, className = '', label = 'Time remaining' }: TimerProps) {
+export function Timer({ endsAt, onExpire, className = '', label = 'เวลาที่เหลือ' }: TimerProps) {
   const { remainingSeconds, isExpired, isSynchronized } = useTimer({ endsAt, onExpire });
 
   return (
     <div
       aria-label={label}
       aria-live={remainingSeconds <= 10 ? 'assertive' : 'off'}
-      className={['timer', isExpired ? 'timer--expired' : '', className]
+      className={['timer', isSynchronized && remainingSeconds <= 10 ? 'timer--urgent' : '', isExpired ? 'timer--expired' : '', className]
         .filter(Boolean)
         .join(' ')}
       role="timer"

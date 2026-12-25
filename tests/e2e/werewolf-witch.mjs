@@ -1,6 +1,6 @@
 // Plays a short Werewolf game in five windows: the Witch only heals, then the last wolf is voted out.
 import assert from 'node:assert/strict';
-import { button, openTable, see } from './support/table.mjs';
+import { button, openTable, peek, see } from './support/table.mjs';
 
 const { db, openWindow, createRoom, join, look, close, expectNoProblems } = await openTable();
 const NEXT = 'จบลำดับนี้ / ลำดับถัดไป';
@@ -23,14 +23,14 @@ try {
   const holding = { Werewolf: [], Witch: [], Villager: [] };
   for (const player of players) {
     await player.page.getByRole('button', { name: /ดู Role ของฉัน/u }).click();
-    const lines = (await player.page.getByRole('dialog').innerText()).split('\n').map((line) => line.trim());
+    const lines = (await peek(player.page)).split('\n').map((line) => line.trim());
     await player.page.keyboard.press('Escape');
     const role = Object.keys(holding).find((name) => lines.includes(name));
     assert.ok(role, `known role on the card of ${player.name}`);
     holding[role].push(player);
   }
   const { Werewolf: [wolf], Witch: [witch], Villager: [victim] } = holding;
-  const choose = ({ page }, target) => page.locator('.werewolf-game__target', { hasText: target.name }).click();
+  const choose = ({ page }, target) => page.locator('.game__target', { hasText: target.name }).click();
 
   await host.page.getByRole('checkbox').first().uncheck();
   await button(host.page, 'เริ่มคืนที่ 1').click();
